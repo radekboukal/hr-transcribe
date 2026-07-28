@@ -1,0 +1,18 @@
+{
+  "id": "nvidia-8gb-vram",
+  "match": {
+    "os": ["win32", "linux"],
+    "arch": ["x64"],
+    "ramGb": { "min": 16 },
+    "gpuVendor": ["nvidia"]
+  },
+  "prefer": {
+    "acceleration": "cuda",
+    "packId": "whisper-win-x64-cpu",
+    "modelId": "model-small",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "fallbackProfileId": "cpu-only-16gb-plus",
+  "notes": "CUDA pack placeholder — uses CPU pack until CUDA runtime published"
+}

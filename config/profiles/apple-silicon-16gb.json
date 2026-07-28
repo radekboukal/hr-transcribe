@@ -1,0 +1,21 @@
+{
+  "id": "apple-silicon-16gb",
+  "match": {
+    "os": ["darwin"],
+    "arch": ["arm64"],
+    "ramGb": { "min": 12, "max": 20 },
+    "gpuVendor": ["apple"]
+  },
+  "prefer": {
+    "acceleration": "metal",
+    "packId": "whisper-darwin-arm64-metal",
+    "modelId": "model-medium",
+    "languageDefault": "cs"
+  },
+  "whisper": {
+    "threads": null,
+    "extraArgs": []
+  },
+  "fallbackProfileId": "apple-silicon-8gb",
+  "notes": "Reference profile for Apple Silicon ~16 GB (e.g. M3)"
+}

@@ -1,0 +1,28 @@
+---
+description: Keep hr-transcribe documentation in sync with implementation changes
+alwaysApply: true
+---
+
+# HR Transcribe — documentation sync
+
+When you change implementation under `hr-transcribe/`, you MUST update the matching docs in the **same change set**. Do not defer docs unless the user explicitly waives them.
+
+## Change → document map
+
+| If you change… | Update… |
+|----------------|---------|
+| Modules, STT adapter, data flow, pluggable backends | `docs/architecture.md` + `docs/architecture.cs.md`, `docs/technical-implementation.md` + `.cs.md` |
+| Installer, side-load flow, registry URL/auth | `docs/installation.md` + `.cs.md`, `docs/artifact-registry.md` + `.cs.md` |
+| UX, languages, copy-to-clipboard / prompts UX | `docs/user-guide.md` + `.cs.md`, `docs/prompts.md` (and `.cs.md` if present) |
+| `config/profiles/**/*.json` or profile matching | `docs/technical-implementation.md` (+ profile table), optionally `docs/troubleshooting.md` |
+| Security / privacy behavior | `docs/security-privacy.md` + `.cs.md` |
+| Release / version / pack versions | `docs/changelog.md` |
+
+## Bilingual check
+
+After substantive edits, ensure CS and EN docs still share the same section structure (no orphan sections in one language).
+
+## Forbidden
+
+- Shipping code changes that alter user-visible or architectural behavior without doc updates.
+- Inventing cloud STT options in docs or UI.

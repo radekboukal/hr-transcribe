@@ -1,0 +1,17 @@
+# Changelog — HR Transcribe
+
+## Unreleased
+
+- Přepis: volitelné **rozpoznávání mluvčích** (whisper.cpp tinydiarize / `-tdrz`) — Nastavení → Rozpoznávání mluvčích; model `model-small-en-tdrz`; výstup `Speaker 1…N`.
+- Přepis: automatická detekce CPU jader a doporučený počet whisper CPU vláken (`-t`); v Konfiguraci zobrazení HW a ruční override (`settings.json`).
+- Audio: po převodu na WAV se finální `.txt` ukládá vedle **původní** nahrávky (`transcriptAnchorPath` / `finalizeTranscriptBesideSource`); UI upřesnění a ochrana před falešným „hotovo“ bez souboru.
+- Přepis: tlačítko **Zastavit přepis** (`job:cancel`, ukončení whisper procesu); dialog při ukončení aplikace během jobu.
+- Přepis: progress bar, odhad času, skrytí konzole whisper.cpp na Windows (`windowsHide` + pipe stderr).
+- Menu Soubor: O aplikaci (verze, tvůrce z `package.json`).
+- Packaged app uses whisper.cpp; dev default remains mock unless `HR_TRANSCRIBE_USE_WHISPER=1`.
+- Dev setup script: `scripts/setup.mjs`.
+- MVP monorepo: `@hr-transcribe/core`, `artifacts`, `stt`, Electron desktop app.
+- JSON profiles (Apple Silicon, NVIDIA, AMD, Intel, CPU tiers), registry scaffold.
+- Offline artifact import with SHA256 verification; whisper.cpp adapter.
+- Docs: developer setup, acceleration matrix; build notes for runtime packs.
+- Project scaffold: docs skeleton, AI rules, sample JSON profile, prompt pack, design spec.

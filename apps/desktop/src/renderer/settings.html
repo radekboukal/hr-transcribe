@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Konfigurace — HR Přepisovač</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body class="settings-window">
+    <main class="settings-main">
+      <h1>Konfigurace</h1>
+      <p class="muted small">
+        Profil určuje, který přepisovací nástroj a model se použijí podle výkonu počítače.
+      </p>
+
+      <section class="panel">
+        <h2>Detekovaný hardware</h2>
+        <dl id="hw-details" class="kv-list"></dl>
+        <p class="muted small">
+          Automaticky zvolený profil: <strong id="detected-profile">—</strong>
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Vlákna přepisu (CPU)</h2>
+        <p class="muted small">
+          Whisper.cpp používá přepínač <code>-t</code> pro paralelní výpočet na CPU. Při GPU akceleraci
+          (Metal, CUDA, Vulkan) běží hlavní část přepisu na grafické kartě; počet CPU vláken ovlivňuje
+          pomocné výpočty a přípravu dat.
+        </p>
+        <dl id="thread-hw-info" class="kv-list muted small"></dl>
+        <fieldset class="thread-mode-fieldset">
+          <legend class="sr-only">Režim počtu vláken</legend>
+          <label class="field-compact thread-mode-option">
+            <input type="radio" name="thread-mode" id="thread-mode-auto" value="auto" checked />
+            <span
+              >Automaticky (<span id="recommended-threads-label">—</span> vláken pro vybraný
+              profil)</span
+            >
+          </label>
+          <label class="field-compact thread-mode-option">
+            <input type="radio" name="thread-mode" id="thread-mode-manual" value="manual" />
+            <span>Vlastní počet</span>
+          </label>
+        </fieldset>
+        <label class="field-compact" id="manual-threads-wrap" hidden>
+          <span class="field-label">Počet CPU vláken</span>
+          <input type="number" id="manual-threads" min="1" step="1" />
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Úložiště stažených souborů</h2>
+        <p class="muted small">
+          Tlačítko „Stáhnout potřebné soubory“ uloží whisper.cpp (přepisovací nástroj), jazykový
+          model Whisper a ffmpeg (převod audio) do složek níže. Dočasné soubory při stahování jdou do
+          cache.
+        </p>
+        <dl id="storage-paths" class="kv-list muted small"></dl>
+      </section>
+
+      <section class="panel">
+        <h2>Profil přepisu</h2>
+        <label class="field-compact">
+          <span class="field-label">Použít profil</span>
+          <select id="profile-override">
+            <option value="">Automaticky podle hardware</option>
+          </select>
+        </label>
+        <dl id="artifact-preview" class="kv-list muted small"></dl>
+        <p id="settings-status" class="feedback" role="status"></p>
+      </section>
+
+      <div class="settings-actions">
+        <button type="button" id="btn-save" class="btn btn-primary">Uložit</button>
+        <button type="button" id="btn-close" class="btn btn-secondary">Zavřít</button>
+      </div>
+    </main>
+    <script src="settings.js"></script>
+  </body>
+</html>

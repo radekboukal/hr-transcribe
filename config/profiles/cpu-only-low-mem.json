@@ -1,0 +1,16 @@
+{
+  "id": "cpu-only-low-mem",
+  "match": {
+    "os": ["darwin", "win32", "linux"],
+    "arch": ["arm64", "x64"],
+    "ramGb": { "max": 12 }
+  },
+  "prefer": {
+    "acceleration": "cpu",
+    "packId": "whisper-darwin-arm64-cpu",
+    "modelId": "model-small",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "notes": "Low-memory CPU fallback — matcher should remap packId to win/linux CPU packs by OS"
+}

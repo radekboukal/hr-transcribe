@@ -1,0 +1,110 @@
+{
+  "baseUrl": "https://github.com/YOUR_GITHUB_USER/hr-transcribe-artifacts",
+  "source": "internal-github-releases",
+  "publicFallbackEnabled": false,
+  "pinnedUpstream": {
+    "whisperCpp": "v1.9.1",
+    "whisperCppRepo": "https://github.com/ggml-org/whisper.cpp",
+    "modelsRepo": "https://huggingface.co/ggerganov/whisper.cpp",
+    "ffmpegBtbNRepo": "https://github.com/BtbN/FFmpeg-Builds",
+    "ffmpegBtbNRelease": "latest"
+  },
+  "packs": {
+    "whisper-darwin-arm64-metal": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-darwin-arm64-metal.zip",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "note": "Oficiální release nemá hotový Metal CLI ZIP — sestavte dle scripts/build-whisper-pack.md a nahrajte na GitHub."
+      }
+    },
+    "whisper-darwin-arm64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-darwin-arm64-cpu.zip",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "note": "Sestavte whisper.cpp na macOS (CPU) dle scripts/build-whisper-pack.md."
+      }
+    },
+    "whisper-win-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-win-x64-cpu.zip",
+      "sha256": "7d8be46ecd31828e1eb7a2ecdd0d6b314feafd82163038ab6092594b0a063539",
+      "upstream": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-x64.zip",
+        "mirrorHint": "Stáhněte whisper-bin-x64.zip a nahrajte pod názvem whisper-win-x64-cpu.zip (obsah beze změny)."
+      }
+    },
+    "whisper-linux-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-linux-x64-cpu.tar.gz",
+      "sha256": "f3bf3b4369a99b54665b0f19b88483b30de27f25963b0414235dea03198515c5",
+      "upstream": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-ubuntu-x64.tar.gz",
+        "mirrorHint": "Přejmenujte na whisper-linux-x64-cpu.tar.gz (obsah beze změny)."
+      }
+    },
+    "ffmpeg-win-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "ffmpeg-win-x64-cpu.zip",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-gpl-7.1.zip",
+        "mirrorHint": "Oficiální BtbN build (bin/ffmpeg.exe v podadresáři) — lze importovat ZIP beze změny."
+      }
+    },
+    "ffmpeg-darwin-arm64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "ffmpeg-darwin-arm64-cpu.zip",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "url": "https://evermeet.cx/ffmpeg/getrelease/zip",
+        "mirrorHint": "Evermeet.cx — statický ffmpeg pro macOS (ZIP s binárkou v rootu)."
+      }
+    },
+    "ffmpeg-linux-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "ffmpeg-linux-x64-cpu.tar.gz",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz",
+        "mirrorHint": "Oficiální BtbN build (bin/ffmpeg) — lze importovat tar.xz beze změny."
+      }
+    }
+  },
+  "models": {
+    "model-small": {
+      "releaseTag": "models-v1",
+      "asset": "ggml-small.bin",
+      "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+      "upstream": {
+        "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+      }
+    },
+    "model-medium": {
+      "releaseTag": "models-v1",
+      "asset": "ggml-medium.bin",
+      "sha256": "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208",
+      "upstream": {
+        "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin"
+      }
+    },
+    "model-large-v3-q5": {
+      "releaseTag": "models-v1",
+      "asset": "ggml-large-v3-q5_0.bin",
+      "sha256": "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1",
+      "upstream": {
+        "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-q5_0.bin"
+      }
+    },
+    "model-small-en-tdrz": {
+      "releaseTag": "models-v1",
+      "asset": "ggml-small.en-tdrz.bin",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "url": "https://huggingface.co/akashmjn/tinydiarize-whisper.cpp/resolve/main/ggml-small.en-tdrz.bin",
+        "note": "Tinydiarize model pro whisper.cpp -tdrz; vyžadován při rozpoznávání mluvčích v nastavení."
+      }
+    }
+  }
+}

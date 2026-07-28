@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rozpoznávání mluvčích — HR Přepisovač</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body class="settings-window">
+    <main class="settings-main">
+      <h1>Rozpoznávání mluvčích</h1>
+      <p class="muted small">
+        Při zapnutí použije whisper.cpp tinydiarize (<code>-tdrz</code>) a v přepisu označí úseky jako
+        <strong>Speaker 1</strong>, <strong>Speaker 2</strong> atd. Počet mluvčích se odvodí z nahrávky.
+        Vyžaduje stažení modelu <code>model-small-en-tdrz</code> (experimentální; u češtiny může být kvalita
+        přepisu nižší než u standardního modelu profilu).
+      </p>
+
+      <section class="panel">
+        <label class="field-compact thread-mode-option">
+          <input type="checkbox" id="speaker-diarization-enabled" />
+          <span>Přepisovat s rozpoznáním mluvčích (tinydiarize)</span>
+        </label>
+        <p id="speakers-status" class="feedback" role="status"></p>
+      </section>
+
+      <div class="settings-actions">
+        <button type="button" id="btn-save" class="btn btn-primary">Uložit</button>
+        <button type="button" id="btn-close" class="btn btn-secondary">Zavřít</button>
+      </div>
+    </main>
+    <script src="speakers.js"></script>
+  </body>
+</html>

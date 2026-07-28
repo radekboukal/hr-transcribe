@@ -1,0 +1,18 @@
+{
+  "id": "apple-silicon-8gb",
+  "match": {
+    "os": ["darwin"],
+    "arch": ["arm64"],
+    "ramGb": { "min": 0, "max": 12 },
+    "gpuVendor": ["apple"]
+  },
+  "prefer": {
+    "acceleration": "metal",
+    "packId": "whisper-darwin-arm64-metal",
+    "modelId": "model-small",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "fallbackProfileId": "cpu-only-low-mem",
+  "notes": "Conservative Apple Silicon / low RAM"
+}

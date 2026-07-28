@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hr-transcribe.local/schemas/profile.json",
+  "title": "HrTranscribeHardwareProfile",
+  "type": "object",
+  "required": ["id", "match", "prefer"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "match": {
+      "type": "object",
+      "required": ["os", "arch"],
+      "additionalProperties": false,
+      "properties": {
+        "os": {
+          "type": "array",
+          "items": { "enum": ["darwin", "win32", "linux"] },
+          "minItems": 1
+        },
+        "arch": {
+          "type": "array",
+          "items": { "enum": ["arm64", "x64"] },
+          "minItems": 1
+        },
+        "ramGb": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" }
+          }
+        },
+        "gpuVendor": {
+          "type": "array",
+          "items": { "enum": ["apple", "nvidia", "amd", "intel", "unknown"] }
+        }
+      }
+    },
+    "prefer": {
+      "type": "object",
+      "required": ["acceleration", "packId", "modelId", "languageDefault"],
+      "additionalProperties": false,
+      "properties": {
+        "acceleration": { "enum": ["metal", "cuda", "vulkan", "cpu"] },
+        "packId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "languageDefault": { "enum": ["cs", "en"] }
+      }
+    },
+    "whisper": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threads": { "type": ["integer", "null"] },
+        "extraArgs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "fallbackProfileId": { "type": "string" },
+    "notes": { "type": "string" }
+  }
+}

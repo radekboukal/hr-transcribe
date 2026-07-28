@@ -1,0 +1,17 @@
+{
+  "id": "cpu-only-16gb-plus",
+  "match": {
+    "os": ["darwin", "win32", "linux"],
+    "arch": ["arm64", "x64"],
+    "ramGb": { "min": 12 }
+  },
+  "prefer": {
+    "acceleration": "cpu",
+    "packId": "whisper-darwin-arm64-cpu",
+    "modelId": "model-medium",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "fallbackProfileId": "cpu-only-low-mem",
+  "notes": "CPU-only systems with sufficient RAM"
+}

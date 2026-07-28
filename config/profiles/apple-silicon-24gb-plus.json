@@ -1,0 +1,18 @@
+{
+  "id": "apple-silicon-24gb-plus",
+  "match": {
+    "os": ["darwin"],
+    "arch": ["arm64"],
+    "ramGb": { "min": 20 },
+    "gpuVendor": ["apple"]
+  },
+  "prefer": {
+    "acceleration": "metal",
+    "packId": "whisper-darwin-arm64-metal",
+    "modelId": "model-large-v3-q5",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "fallbackProfileId": "apple-silicon-16gb",
+  "notes": "Apple Silicon 24 GB+ (e.g. M3 24 GB)"
+}

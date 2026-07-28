@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagnostický log — HR Přepisovač</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <style>
+      .log-path {
+        font-size: 0.78rem;
+        word-break: break-all;
+        margin: 0.5rem 0;
+      }
+      #log-content {
+        width: 100%;
+        min-height: 360px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.75rem;
+        resize: vertical;
+      }
+      .log-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body class="settings-window">
+    <main class="settings-main settings-main-wide">
+      <h1>Diagnostický log</h1>
+      <p class="muted small">
+        Záznam běhu aplikace pro řešení problémů. Soubor na disku:
+      </p>
+      <p id="log-path" class="log-path muted"></p>
+      <textarea id="log-content" readonly spellcheck="false"></textarea>
+      <div class="log-actions">
+        <button type="button" id="btn-refresh" class="btn btn-secondary">Obnovit</button>
+        <button type="button" id="btn-open-folder" class="btn btn-secondary">Otevřít složku s logem</button>
+        <button type="button" id="btn-close" class="btn btn-primary">Zavřít</button>
+      </div>
+    </main>
+    <script src="log.js"></script>
+  </body>
+</html>

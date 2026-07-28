@@ -1,0 +1,42 @@
+async function init() {
+  if (!window.hrTranscribe?.getAboutInfo) return;
+  const info = await window.hrTranscribe.getAboutInfo();
+  const title = document.getElementById("about-title");
+  const version = document.getElementById("about-version");
+  const description = document.getElementById("about-description");
+  const dl = document.getElementById("about-details");
+  const copyright = document.getElementById("about-copyright");
+  const support = document.getElementById("about-support");
+
+  if (title) title.textContent = info.productName;
+  if (version) version.textContent = `Verze ${info.version}`;
+  if (description) description.textContent = info.description;
+
+  if (dl) {
+    const rows = [
+      ["Tvůrce", info.author],
+      ["Vydavatel", info.publisher],
+      ["Režim přepisu", info.backendMode],
+      ["Electron", info.electronVersion],
+      ["Platforma", `${info.platform} / ${info.arch}`],
+      ["App ID", info.appId],
+    ];
+    dl.innerHTML = "";
+    for (const [k, v] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = String(v);
+      dl.append(dt, dd);
+    }
+  }
+
+  if (copyright) copyright.textContent = info.copyright;
+  if (support) support.textContent = info.supportHint;
+}
+
+document.getElementById("btn-close")?.addEventListener("click", () => {
+  window.close();
+});
+
+void init();

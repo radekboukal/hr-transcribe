@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR Přepisovač</title>
+    <link rel="icon" type="image/png" href="assets/app-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="app-brand">
+          <img
+            class="app-logo"
+            src="assets/app-icon.png"
+            width="52"
+            height="52"
+            alt=""
+            decoding="async"
+          />
+          <div>
+            <h1>HR Přepisovač</h1>
+            <p class="tagline">Offline přepis pohovorů — čeština a angličtina</p>
+          </div>
+        </div>
+        <span id="setup-badge" class="badge badge-pending" hidden>Příprava</span>
+      </header>
+
+      <section class="panel panel-setup" id="panel-setup" aria-labelledby="setup-title">
+        <button
+          type="button"
+          id="setup-toggle"
+          class="setup-toggle"
+          aria-expanded="true"
+          aria-controls="setup-body"
+        >
+          <span class="step-num" id="setup-step-num">1</span>
+          <span class="setup-toggle-label">
+            <span id="setup-title" class="setup-title">Jednorázová příprava</span>
+            <span id="setup-collapsed-summary" class="setup-collapsed-summary muted"
+              >Příprava dokončena</span
+            >
+          </span>
+          <span class="setup-chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="setup-body" class="setup-body">
+          <p id="setup-intro" class="panel-lead">
+            Před prvním přepisem je potřeba stáhnout soubory do počítače (bez internetu pak už
+            nepřepisujete v cloudu).
+          </p>
+
+          <ul id="readiness-items" class="checklist" aria-live="polite"></ul>
+
+          <button type="button" id="btn-setup-download" class="btn btn-primary btn-block">
+            Stáhnout potřebné soubory
+          </button>
+          <p id="readiness-status" class="feedback" role="status"></p>
+
+          <details class="disclosure">
+            <summary>Bez internetu nebo nefunguje stahování?</summary>
+            <div class="disclosure-body">
+              <div class="disclosure-actions">
+                <button type="button" id="btn-import-pack" class="btn btn-ghost btn-sm">
+                  Importovat přepisovací nástroj (ZIP)
+                </button>
+                <button type="button" id="btn-import-model" class="btn btn-ghost btn-sm">
+                  Importovat jazykový model
+                </button>
+              </div>
+            </div>
+          </details>
+          <p id="backend-mode" class="dev-hint muted small" hidden></p>
+        </div>
+      </section>
+
+      <div class="app-layout">
+      <section class="panel panel-workflow" aria-labelledby="audio-title">
+        <div class="panel-head">
+          <span class="step-num">2</span>
+          <h2 id="audio-title">Přepsat nahrávku</h2>
+        </div>
+
+        <div id="audio-drop" class="drop-zone" tabindex="0">
+          <p id="audio-path" class="drop-label muted">
+            Přetáhněte audio sem nebo vyberte soubor
+          </p>
+          <button type="button" id="btn-pick" class="btn btn-secondary btn-sm">Vybrat soubor</button>
+        </div>
+        <p id="audio-formats-hint" class="muted small audio-formats-hint"></p>
+
+        <div class="row-2">
+          <label class="field-compact">
+            <span class="field-label">Jazyk nahrávky</span>
+            <select id="language">
+              <option value="cs">Čeština</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field-compact">
+          <span class="field-label">Poznámka pro AI (volitelné)</span>
+          <textarea
+            id="template-section"
+            rows="2"
+            placeholder="Např. jména kandidátů, kontext role…"
+          ></textarea>
+        </label>
+
+        <button type="button" id="btn-transcribe" class="btn btn-primary btn-block">
+          Spustit přepis
+        </button>
+        <button
+          type="button"
+          id="btn-stop-transcribe"
+          class="btn btn-secondary btn-block"
+          hidden
+        >
+          Zastavit přepis
+        </button>
+        <div id="transcribe-progress-wrap" class="transcribe-progress-wrap" hidden>
+          <progress id="transcribe-progress" max="100"></progress>
+          <p id="transcribe-progress-detail" class="muted small" aria-live="polite"></p>
+        </div>
+        <p id="status" class="feedback" role="status"></p>
+      </section>
+
+      <section class="panel panel-result" aria-labelledby="result-title">
+        <div class="panel-head">
+          <h2 id="result-title">Výsledek</h2>
+        </div>
+        <div id="transcript-result" class="transcript-result">
+          <p id="transcript-empty" class="transcript-empty muted">
+            Po dokončení přepisu se zde zobrazí odkaz na soubor s textem.
+          </p>
+          <a href="#" id="transcript-link" class="transcript-file-link" hidden></a>
+          <p class="transcript-actions">
+            <a href="#" id="transcript-folder-link" class="transcript-folder-link" hidden
+              >Složka</a
+            >
+          </p>
+        </div>
+      </section>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

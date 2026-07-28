@@ -1,0 +1,23 @@
+{
+  "name": "hr-transcribe",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt -w @hr-transcribe/desktop",
+    "test": "npm run test --workspaces --if-present",
+    "dev": "npm run dev -w @hr-transcribe/desktop",
+    "distro": "node scripts/distro.mjs",
+    "distro:host": "npm run dist:host -w @hr-transcribe/desktop",
+    "distro:win": "npm run dist:win -w @hr-transcribe/desktop",
+    "distro:mac": "npm run dist:mac -w @hr-transcribe/desktop",
+    "setup": "node scripts/setup.mjs",
+    "postinstall": "node ./node_modules/electron/install.js",
+    "uu-safe-install": "npx uu-safe-install"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

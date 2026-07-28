@@ -1,0 +1,18 @@
+{
+  "id": "nvidia-16gb-vram",
+  "match": {
+    "os": ["win32", "linux"],
+    "arch": ["x64"],
+    "ramGb": { "min": 24 },
+    "gpuVendor": ["nvidia"]
+  },
+  "prefer": {
+    "acceleration": "cuda",
+    "packId": "whisper-win-x64-cpu",
+    "modelId": "model-medium",
+    "languageDefault": "cs"
+  },
+  "whisper": { "threads": null, "extraArgs": [] },
+  "fallbackProfileId": "nvidia-8gb-vram",
+  "notes": "High-VRAM NVIDIA — CUDA pack TBD"
+}

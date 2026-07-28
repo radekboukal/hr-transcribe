@@ -1,0 +1,16 @@
+---
+description: JSON HW profiles must stay aligned with registry and docs
+globs: config/profiles/**/*.json,config/registry.json,config/profiles.schema.json
+alwaysApply: false
+---
+
+# HR Transcribe — profiles & registry
+
+- Hardware profiles are **JSON only** (no YAML), validated by `config/profiles.schema.json`.
+- Every `prefer.packId` and `prefer.modelId` in a profile MUST exist in `config/registry.json`.
+- When adding/changing a pack or model ID, update:
+  1. `config/registry.json` (asset name, releaseTag, sha256 when known)
+  2. `docs/artifact-registry.md` + `.cs.md`
+  3. Profile table in `docs/technical-implementation.md` + `.cs.md`
+- Prefer safer (smaller) models when match is ambiguous.
+- Never point registry `baseUrl` at public GitHub by default; `publicFallbackEnabled` stays `false` unless explicitly requested.
