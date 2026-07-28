@@ -27,7 +27,7 @@ describe("transcriptPathBesideAudio", () => {
     const audio = path.join(dir, "pohovor.m4a");
     expect(transcriptPathBesideAudio(audio)).toBe(path.join(dir, "pohovor.txt"));
     expect(transcriptPathBesideAudio("D:\\rec\\pohovor.m4a")).toBe(
-      path.join("D:\\rec", "pohovor.txt")
+      path.win32.join("D:\\rec", "pohovor.txt")
     );
   });
 });
