@@ -9,7 +9,7 @@
 
 ## Steps for HR users
 
-1. Install the app from IT distribution (artifact from `npm run dist` / internal release).
+1. Install the app from IT distribution (artifact from `npm run dist`, internal release, or [GitHub Releases](https://github.com/radekboukal/hr-transcribe/releases) for tagged builds).
 2. Open the app — confirm the detected hardware profile.
 3. In the readiness section, download pack + model, or use **Import** (ZIP from IT).
 4. Drag audio, choose language, click **Transcribe**.

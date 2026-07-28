@@ -2,7 +2,19 @@
 name: HR Transcribe desktop release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Create or update GitHub Release (ref must be a v* tag)
+        type: boolean
+        default: false
+      draft:
+        description: Publish release as draft (only when publish is true)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,9 +27,18 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
+            artifact: desktop-win
           - os: macos-latest
             script: dist:mac
+            artifact: desktop-mac
     runs-on: ${{ matrix.os }}
+    env:
+      # Phase 2 — optional code signing (empty secrets = unsigned build)
+      CSC_LINK: ${{ secrets.CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,10 +59,49 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.os }}
+          name: ${{ matrix.artifact }}
           path: |
             apps/desktop/release/*.exe
             apps/desktop/release/*.dmg
             apps/desktop/release/*.zip
             apps/desktop/release/*.blockmap
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') &&
+      (github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f \( \
+            -iname '*.exe' -o \
+            -iname '*.dmg' -o \
+            -iname '*.zip' -o \
+            -iname '*.blockmap' \
+          \) -exec cp -n {} release-assets/ \;
+          ls -la release-assets/
+          test "$(find release-assets -type f | wc -l)" -gt 0
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+          generate_release_notes: true
+          body: |
+            Desktop installers for Windows and macOS. See [changelog](https://github.com/${{ github.repository }}/blob/main/docs/changelog.md).
+          files: release-assets/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
