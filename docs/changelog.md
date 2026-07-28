@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: GitHub Actions workflow `ci.yml` (testy na PR a push na `main`).
+- Release: tag `v*` spouští desktop build Win+Mac a publikuje jeden GitHub Release; ruční dispatch s volitelným `publish` / `draft`.
 - Přepis: volitelné **rozpoznávání mluvčích** (whisper.cpp tinydiarize / `-tdrz`) — Nastavení → Rozpoznávání mluvčích; model `model-small-en-tdrz`; výstup `Speaker 1…N`.
 - Přepis: automatická detekce CPU jader a doporučený počet whisper CPU vláken (`-t`); v Konfiguraci zobrazení HW a ruční override (`settings.json`).
 - Audio: po převodu na WAV se finální `.txt` ukládá vedle **původní** nahrávky (`transcriptAnchorPath` / `finalizeTranscriptBesideSource`); UI upřesnění a ochrana před falešným „hotovo“ bez souboru.

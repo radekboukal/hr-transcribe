@@ -9,7 +9,7 @@
 
 ## Postup pro HR
 
-1. Nainstalujte aplikaci z distribuce IT (soubor z `npm run dist` / interní release).
+1. Nainstalujte aplikaci z distribuce IT (soubor z `npm run dist`, interní release, nebo [GitHub Releases](https://github.com/radekboukal/hr-transcribe/releases) u tagovaných buildů).
 2. Spusťte aplikaci — zkontrolujte detekovaný HW profil.
 3. V sekci připravenosti stáhněte pack + model, nebo použijte **Importovat** (ZIP z IT).
 4. Přetáhněte audio, zvolte jazyk, klikněte **Přepsat**.
