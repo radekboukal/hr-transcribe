@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Build/CI: odstraněny commitnuté `*.tsbuildinfo` a náhodné výstupy `tsc` ve `src/` — na čistém CI checkoutu `tsc` znovu emituje `dist/` (`.js` + `.d.ts`), takže desktop Package (Win/Mac) najde typy workspace balíčků.
 - CI: GitHub Actions workflow `ci.yml` (testy na PR a push na `main`).
 - Release: tag `v*` spouští desktop build Win+Mac a publikuje jeden GitHub Release; ruční dispatch s volitelným `publish` / `draft`.
 - Přepis: volitelné **rozpoznávání mluvčích** (whisper.cpp tinydiarize / `-tdrz`) — Nastavení → Rozpoznávání mluvčích; model `model-small-en-tdrz`; výstup `Speaker 1…N`.
