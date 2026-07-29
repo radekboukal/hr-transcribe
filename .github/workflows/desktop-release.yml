@@ -62,7 +62,8 @@ jobs:
         run: npm run verify:package
       - name: Attach macOS unsigned install helper
         if: matrix.os == 'macos-latest'
-        run: cp ../../../scripts/mac-unsigned-install.sh release/
+        # working-directory is apps/desktop → repo scripts/ is ../../scripts
+        run: cp ../../scripts/mac-unsigned-install.sh release/
         working-directory: apps/desktop
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -73,6 +74,7 @@ jobs:
             apps/desktop/release/*.dmg
             apps/desktop/release/*.zip
             apps/desktop/release/*.blockmap
+            apps/desktop/release/mac-unsigned-install.sh
           if-no-files-found: error
 
   release:

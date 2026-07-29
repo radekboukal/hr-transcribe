@@ -31,8 +31,18 @@ module.exports = {
   icon: "build/icon.png",
   electronVersion: "33.4.11",
   directories: { output: "release" },
-  asarUnpack: ["dist/renderer/**"],
-  files: ["dist/**/*", "package.json"],
+  // Do not use asarUnpack with npm workspaces: electron-builder resolves
+  // @hr-transcribe/* junctions to packages/* (outside apps/desktop, no
+  // "node_modules" in the real path) and asarUnpack's getRelativePath throws.
+  // Renderer CSS is inlined into HTML at build time (copy-renderer.mjs).
+  files: [
+    "dist/**/*",
+    "package.json",
+    "!**/*.d.ts",
+    "!**/*.d.ts.map",
+    "!**/*.js.map",
+    "!**/*.tsbuildinfo",
+  ],
   extraResources: [
     { from: "../../config", to: "config", filter: ["**/*"] },
     { from: "../../prompts", to: "prompts", filter: ["**/*"] },

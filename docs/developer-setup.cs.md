@@ -70,6 +70,8 @@ Oba workflow spouštějí `npm ci` z npmjs.org a `node node_modules/electron/ins
 
 Desktop release po `electron-builder` spouští `npm run verify:package` v `apps/desktop` — ověří, že zabalený renderer obsahuje CSS a že `settings.html` má vložené styly (ochrana proti rozbitému layoutu modalů).
 
+**Nepoužívejte** `asarUnpack` pro renderer (ani jiné cesty) při balení npm workspace: `@hr-transcribe/*` směřují do `packages/*` mimo `apps/desktop` a filtr ASAR unpack v electron-builderu spadne (`… must be under apps/desktop`). Místo toho spoléhejte na inline CSS ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
+
 #### Oficiální release (GitHub Releases)
 
 1. Slaďte `version` v [`apps/desktop/package.json`](../apps/desktop/package.json) s tagem.
@@ -87,6 +89,7 @@ Výstup: NSIS + portable `.exe`, `.dmg` / `.zip` pro `arm64` a `x64`, případn�
    - `desktop-mac` — DMG pro Apple Silicon a Intel
 
 Pro release z UI zvolte jako ref tag **`v*`**, zapněte **publish**, volitelně **draft**.
+Poznámka: tag ukazuje na konkrétní commit — po opravách balení na `master` spusťte dispatch na **`master`** (jen artefakty), nebo přesuňte/vytvořte nový tag `v*` na opravený commit. Re-run starého tag runu znovu sestaví starý SHA.
 
 #### Fáze 2 — podepisování (volitelné, jen při Apple Developer účtu firmy)
 

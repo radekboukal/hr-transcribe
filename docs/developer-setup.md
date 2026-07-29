@@ -72,6 +72,8 @@ Both workflows run `npm ci` against npmjs.org, then `node node_modules/electron/
 
 The desktop release job runs `npm run verify:package` in `apps/desktop` after `electron-builder` to ensure packaged renderer CSS is present and inlined into HTML (guards against broken modal layout).
 
+Do **not** enable `asarUnpack` for renderer (or other) paths while packaging npm workspaces: `@hr-transcribe/*` resolve to `packages/*` outside `apps/desktop`, and electron-builder’s ASAR unpack filter throws (`… must be under apps/desktop`). Rely on inlined CSS instead ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
+
 #### Official release (GitHub Releases)
 
 1. Align [`apps/desktop/package.json`](../apps/desktop/package.json) `version` with the tag you will push.
@@ -89,6 +91,7 @@ Published files: NSIS + portable `.exe`, `.dmg` / `.zip` for `arm64` and `x64`, 
    - `desktop-mac` — DMG for Apple Silicon and Intel
 
 To publish a release from the UI, check out a **`v*` tag** as the workflow ref, enable **publish**, optionally **draft**.
+Note: a tag pins a commit — after packaging fixes land on `master`, either dispatch on **`master`** (artifacts only) or move/create a new `v*` tag that points at the fixed commit. Re-running an old tag run rebuilds the old SHA.
 
 #### Phase 2 — code signing (optional, only with a company Apple Developer account)
 

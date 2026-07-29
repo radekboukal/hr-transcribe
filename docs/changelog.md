@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop packaging: odstraněno `asarUnpack` (kolize s npm workspace junctiony `@hr-transcribe/*` → `packages/*`; electron-builder `getRelativePath` crash na Win/Mac). Renderer CSS zůstává inline; z ASAR se vynechávají `.d.ts` / source mapy.
+- Desktop release workflow: oprava cesty k `mac-unsigned-install.sh` (`../../scripts` z `apps/desktop`) a upload skriptu do artefaktů.
 - macOS bez Apple Developer: dokumentace instalace (lokální build / `scripts/mac-unsigned-install.sh` v release); volitelný podpis v CI jen pro firmu s Apple účtem.
 - Desktop build: CSS rendereru se při `copy-renderer` vkládá do HTML (spolehlivé v zabalené aplikaci); CI po balení kontroluje `app.asar` (`verify:package`).
 - Build/CI: odstraněny commitnuté `*.tsbuildinfo` a náhodné výstupy `tsc` ve `src/` — na čistém CI checkoutu `tsc` znovu emituje `dist/` (`.js` + `.d.ts`), takže desktop Package (Win/Mac) najde typy workspace balíčků.
