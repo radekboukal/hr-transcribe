@@ -1,12 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 
+function pathApiFor(filePath: string): path.PlatformPath {
+  if (/^[a-zA-Z]:[\\/]/.test(filePath) || filePath.includes("\\")) {
+    return path.win32;
+  }
+  return path;
+}
+
 /** Cesta k `.txt` vedle zdrojového audio (stejná složka, stem bez přípony). */
 export function transcriptPathBesideAudio(sourceAudioPath: string): string {
-  const dir = path.dirname(sourceAudioPath);
-  const base = path.basename(sourceAudioPath);
+  const p = pathApiFor(sourceAudioPath);
+  const dir = p.dirname(sourceAudioPath);
+  const base = p.basename(sourceAudioPath);
   const stem = base.replace(/\.[^.]+$/, "");
-  return path.join(dir, `${stem}.txt`);
+  return p.join(dir, `${stem}.txt`);
 }
 
 export type FinalizeTranscriptInput = {

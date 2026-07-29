@@ -14,7 +14,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build -w @hr-transcribe/artifacts -w @hr-transcribe/core && vitest run"
+    "test": "npm run build -w @hr-transcribe/artifacts -w @hr-transcribe/core && vitest run --config vitest.config.mjs"
   },
   "dependencies": {
     "@hr-transcribe/artifacts": "0.1.0",
