@@ -10,7 +10,7 @@ on:
       publish:
         description: Create or update GitHub Release (ref must be a v* tag)
         type: boolean
-        default: false
+        default: true
       draft:
         description: Publish release as draft (only when publish is true)
         type: boolean
