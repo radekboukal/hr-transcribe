@@ -70,6 +70,8 @@ Repository: [github.com/radekboukal/hr-transcribe](https://github.com/radekbouka
 
 Both workflows run `npm ci` against npmjs.org, then `node node_modules/electron/install.js` (because `ignore-scripts=true` in `.npmrc`).
 
+The desktop release job runs `npm run verify:package` in `apps/desktop` after `electron-builder` to ensure packaged renderer CSS is present and inlined into HTML (guards against broken modal layout).
+
 #### Official release (GitHub Releases)
 
 1. Align [`apps/desktop/package.json`](../apps/desktop/package.json) `version` with the tag you will push.
@@ -88,13 +90,39 @@ Published files: NSIS + portable `.exe`, `.dmg` / `.zip` for `arm64` and `x64`, 
 
 To publish a release from the UI, check out a **`v*` tag** as the workflow ref, enable **publish**, optionally **draft**.
 
-#### Phase 2 — code signing (optional secrets)
+#### Phase 2 — code signing (optional, only with a company Apple Developer account)
+
+If you **do not have** (and will not get) Apple Developer Program membership, skip this section — see [macOS without an Apple Developer account](./installation.md#macos-without-an-apple-developer-account) (local `dist:mac` or `mac-unsigned-install.sh` on releases).
+
+Without signing and notarization, macOS often reports the app as **“damaged”** after a browser download (Gatekeeper + quarantine). **Open Anyway** often does not appear; notarization is the only way to avoid manual user steps.
 
 | Secret | Platform |
 |--------|----------|
-| `CSC_LINK`, `CSC_KEY_PASSWORD` | Windows Authenticode |
-| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | macOS notarization (with electron-builder config) |
+| `CSC_LINK`, `CSC_KEY_PASSWORD` | Windows Authenticode (`.pfx`) |
+| `CSC_LINK_MAC`, `CSC_KEY_PASSWORD_MAC` | macOS **Developer ID Application** (`.p12` as Base64) — preferred over sharing `CSC_LINK` with the Windows cert |
+| `APPLE_ID` | Apple ID enrolled in Apple Developer Program |
+| `APPLE_APP_SPECIFIC_PASSWORD` | [App-specific password](https://account.apple.com/account/manage) (not your Apple ID password) |
+| `APPLE_TEAM_ID` | Team ID from [developer.apple.com/account](https://developer.apple.com/account) |
 
-If secrets are unset, builds remain unsigned (expected for internal distribution).
+**macOS one-time setup:**
+
+1. Create a **Developer ID Application** certificate in Apple Developer and export as `.p12` (with password).
+2. On a Mac: `base64 -i DeveloperID.p12 | pbcopy` — paste into `CSC_LINK_MAC`; put the password in `CSC_KEY_PASSWORD_MAC`.
+3. Create an app-specific password for `APPLE_ID` → `APPLE_APP_SPECIFIC_PASSWORD`.
+4. `APPLE_TEAM_ID` — 10 characters (e.g. `AB12CD34EF`).
+5. Re-run the **desktop release** workflow; the macOS job log should show notarization (`apps/desktop/build/entitlements.mac*.plist`, `hardenedRuntime`).
+
+After downloading the DMG:
+
+```bash
+spctl -a -vv -t install "/path/to/HR Přepisovač.app"
+codesign -dv --verbose=4 "/path/to/HR Přepisovač.app"
+```
+
+Expect `source=Notarized Developer ID` and a successful `spctl`.
+
+**Temporary workaround without a certificate (testing only):** after mounting the DMG, run `xattr -cr "/Applications/HR Přepisovač.app"` then first launch via right-click → Open. Not for end users.
+
+If secrets are unset, builds remain unsigned (internal testing).
 
 Whisper runtime packs are **not** bundled in the installer — users download them in the app (see [installation.md](./installation.md)).

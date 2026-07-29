@@ -1,11 +1,23 @@
 /** @type {import('electron-builder').Configuration} */
 
-if (process.env.CSC_LINK !== undefined && process.env.CSC_LINK.trim() === "") {
-  delete process.env.CSC_LINK;
+function envTrim(name) {
+  const v = process.env[name];
+  return typeof v === "string" ? v.trim() : "";
 }
-if (process.env.CSC_KEY_PASSWORD !== undefined && process.env.CSC_KEY_PASSWORD.trim() === "") {
-  delete process.env.CSC_KEY_PASSWORD;
+
+for (const name of ["CSC_LINK", "CSC_KEY_PASSWORD"]) {
+  if (envTrim(name) === "") {
+    delete process.env[name];
+  }
 }
+
+const macSigning =
+  Boolean(envTrim("CSC_LINK")) && Boolean(envTrim("CSC_KEY_PASSWORD"));
+const macNotarize =
+  macSigning &&
+  Boolean(envTrim("APPLE_ID")) &&
+  Boolean(envTrim("APPLE_APP_SPECIFIC_PASSWORD")) &&
+  Boolean(envTrim("APPLE_TEAM_ID"));
 
 // DMG lze sestavit jen na macOS; z Windows/Linux použijte zip (stejný obsah, jiný obal).
 const macTargets =
@@ -19,6 +31,7 @@ module.exports = {
   icon: "build/icon.png",
   electronVersion: "33.4.11",
   directories: { output: "release" },
+  asarUnpack: ["dist/renderer/**"],
   files: ["dist/**/*", "package.json"],
   extraResources: [
     { from: "../../config", to: "config", filter: ["**/*"] },
@@ -27,7 +40,14 @@ module.exports = {
   mac: {
     category: "public.app-category.productivity",
     target: macTargets,
-    identity: process.env.CSC_LINK ? undefined : null,
+    identity: macSigning ? undefined : null,
+    hardenedRuntime: macSigning,
+    gatekeeperAssess: false,
+    entitlements: macSigning ? "build/entitlements.mac.plist" : undefined,
+    entitlementsInherit: macSigning
+      ? "build/entitlements.mac.inherit.plist"
+      : undefined,
+    notarize: macNotarize,
   },
   win: {
     target: ["nsis", "portable"],

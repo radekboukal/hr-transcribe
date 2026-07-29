@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- macOS bez Apple Developer: dokumentace instalace (lokální build / `scripts/mac-unsigned-install.sh` v release); volitelný podpis v CI jen pro firmu s Apple účtem.
+- Desktop build: CSS rendereru se při `copy-renderer` vkládá do HTML (spolehlivé v zabalené aplikaci); CI po balení kontroluje `app.asar` (`verify:package`).
 - Build/CI: odstraněny commitnuté `*.tsbuildinfo` a náhodné výstupy `tsc` ve `src/` — na čistém CI checkoutu `tsc` znovu emituje `dist/` (`.js` + `.d.ts`), takže desktop Package (Win/Mac) najde typy workspace balíčků.
 - CI: GitHub Actions workflow `ci.yml` (testy na PR a push na `main`).
 - Release: tag `v*` spouští desktop build Win+Mac a publikuje jeden GitHub Release; ruční dispatch s volitelným `publish` / `draft`.

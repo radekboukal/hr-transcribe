@@ -68,6 +68,8 @@ Repo: [github.com/radekboukal/hr-transcribe](https://github.com/radekboukal/hr-t
 
 Oba workflow spouštějí `npm ci` z npmjs.org a `node node_modules/electron/install.js` (kvůli `ignore-scripts=true` v `.npmrc`).
 
+Desktop release po `electron-builder` spouští `npm run verify:package` v `apps/desktop` — ověří, že zabalený renderer obsahuje CSS a že `settings.html` má vložené styly (ochrana proti rozbitému layoutu modalů).
+
 #### Oficiální release (GitHub Releases)
 
 1. Slaďte `version` v [`apps/desktop/package.json`](../apps/desktop/package.json) s tagem.
@@ -86,14 +88,40 @@ Výstup: NSIS + portable `.exe`, `.dmg` / `.zip` pro `arm64` a `x64`, případn�
 
 Pro release z UI zvolte jako ref tag **`v*`**, zapněte **publish**, volitelně **draft**.
 
-#### Fáze 2 — podepisování (volitelné secrets)
+#### Fáze 2 — podepisování (volitelné, jen při Apple Developer účtu firmy)
+
+Pokud **nemáte** (a nebudete mít) Apple Developer Program, tuto sekci přeskočte — použijte [macOS bez Apple Developer účtu](./installation.cs.md#macos-bez-apple-developer-účtu) (lokální `dist:mac` nebo skript `mac-unsigned-install.sh` u release).
+
+Bez podepsání a notarizace macOS po stažení z prohlížeče často hlásí, že aplikace je **„poškozená“** — jde o Gatekeeper + karanténu u nepodepsaného Electron balíčku. Tlačítko **Přesto otevřít** u této hlášky často **není**; notarizace je jediná cesta bez ručního zásahu uživatele.
 
 | Secret | Platforma |
 |--------|-----------|
-| `CSC_LINK`, `CSC_KEY_PASSWORD` | Windows Authenticode |
-| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | macOS notarizace (s konfigurací electron-builder) |
+| `CSC_LINK`, `CSC_KEY_PASSWORD` | Windows Authenticode (`.pfx`) |
+| `CSC_LINK_MAC`, `CSC_KEY_PASSWORD_MAC` | macOS **Developer ID Application** (`.p12` jako Base64) — doporučeno místo sdíleného `CSC_LINK` s Windows certem |
+| `APPLE_ID` | Apple ID účtu v Apple Developer Program |
+| `APPLE_APP_SPECIFIC_PASSWORD` | [Heslo pro aplikaci](https://account.apple.com/account/manage) (ne běžné heslo Apple ID) |
+| `APPLE_TEAM_ID` | Team ID z [developer.apple.com/account](https://developer.apple.com/account) |
 
-Bez secrets zůstávají buildy nepodepsané (očekávané pro interní distribuci).
+**Postup pro macOS (jednorázově):**
+
+1. V Apple Developer vytvořte certifikát **Developer ID Application** a exportujte do `.p12` (s heslem).
+2. Na Macu: `base64 -i DeveloperID.p12 | pbcopy` — obsah vložte do secretu `CSC_LINK_MAC`; heslo do `CSC_KEY_PASSWORD_MAC`.
+3. Vytvořte heslo pro aplikaci pro `APPLE_ID` a uložte do `APPLE_APP_SPECIFIC_PASSWORD`.
+4. `APPLE_TEAM_ID` — 10 znaků (např. `AB12CD34EF`).
+5. Spusťte znovu **desktop release** workflow; v logu macOS jobu by měla proběhnout notarizace (electron-builder + `apps/desktop/build/entitlements.mac*.plist`, `hardenedRuntime`).
+
+Ověření po stažení DMG:
+
+```bash
+spctl -a -vv -t install "/path/to/HR Přepisovač.app"
+codesign -dv --verbose=4 "/path/to/HR Přepisovač.app"
+```
+
+Očekáváte `source=Notarized Developer ID` a úspěšné `spctl`.
+
+**Dočasný workaround bez certifikátu (jen testování):** po rozbalení DMG v Terminálu `xattr -cr "/Applications/HR Přepisovač.app"` a pak první spuštění pravým tlačítkem → Otevřít. Pro běžné uživatele to nedoporučujte.
+
+Bez secrets zůstávají buildy nepodepsané (interní testování).
 
 Whisper runtime packy se do instalátoru **nedávají** — uživatel je stáhne v aplikaci (viz [installation.cs.md](./installation.cs.md)).
 

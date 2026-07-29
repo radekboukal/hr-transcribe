@@ -14,6 +14,35 @@
 3. In the readiness section, download pack + model, or use **Import** (ZIP from IT).
 4. Drag audio, choose language, click **Transcribe**.
 
+## macOS without an Apple Developer account
+
+Official signing and notarization require a paid Apple Developer Program membership — **without it**, you cannot get “normal” Gatekeeper behavior after a browser download. The **“app is damaged”** message for a GitHub DMG is expected for unsigned builds (quarantine + Gatekeeper), not a corrupt file. **Open Anyway** in System Settings often does not appear for this case.
+
+Recommended options:
+
+| Option | Audience | Steps |
+|--------|----------|--------|
+| **A — local build** | Mac with Node 20+ (dev / IT) | Clone repo, `node scripts/setup.mjs`, `npm run dist:mac -w @hr-transcribe/desktop`, run the `.app` under `apps/desktop/release/…` (no DMG download). |
+| **B — release DMG + script** | HR user after DMG install | After copying to Applications, run `mac-unsigned-install.sh` from the release (or `scripts/` in the repo). |
+| **C — Windows** | When Mac is optional | Use the `.exe` from the same release. |
+
+**B — after DMG install:**
+
+```bash
+chmod +x ~/Downloads/mac-unsigned-install.sh
+~/Downloads/mac-unsigned-install.sh
+```
+
+Or manually:
+
+```bash
+xattr -cr "/Applications/HR Přepisovač.app"
+```
+
+Then **right-click → Open** on first launch.
+
+MDM or internal file copy (not a browser download) may avoid quarantine — check with IT.
+
 ## Requirements
 
 - No Python, CUDA toolkit, Homebrew, or Buzz required.

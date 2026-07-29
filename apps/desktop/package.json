@@ -18,7 +18,8 @@
     "dist": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:host": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:win": "npm run build && electron-builder -c electron-builder.config.cjs --win",
-    "dist:mac": "npm run build && electron-builder -c electron-builder.config.cjs --mac"
+    "dist:mac": "npm run build && electron-builder -c electron-builder.config.cjs --mac",
+    "verify:package": "node scripts/verify-packaged-renderer.mjs"
   },
   "dependencies": {
     "@hr-transcribe/artifacts": "0.1.0",
