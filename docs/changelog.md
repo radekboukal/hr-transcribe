@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- macOS desktop release: ad-hoc `codesign` po zabalení (`afterPack` v `electron-builder.config.cjs`) — platný podpis místo neplatného po přebalení Electronu; Gatekeeper pak nabídne *Přesto otevřít* místo „aplikace je poškozena“.
+- Desktop release workflow: CI krok `Verify macOS signature` (`codesign --verify --strict`); release text s postupem přes Nastavení → Soukromí a zabezpečení.
+- macOS bez Apple Developer: `mac-unsigned-install.sh` doplňuje `xattr -cr` o ad-hoc podpis a ověření; CS dokumentace (`installation.cs.md`, `troubleshooting.cs.md`) rozlišuje hlášky „poškozena“ vs „Apple nemůže zkontrolovat“.
 - Desktop packaging: odstraněno `asarUnpack` (kolize s npm workspace junctiony `@hr-transcribe/*` → `packages/*`; electron-builder `getRelativePath` crash na Win/Mac). Renderer CSS zůstává inline; z ASAR se vynechávají `.d.ts` / source mapy.
 - Desktop release workflow: oprava cesty k `mac-unsigned-install.sh` (`../../scripts` z `apps/desktop`) a upload skriptu do artefaktů.
 - macOS bez Apple Developer: dokumentace instalace (lokální build / `scripts/mac-unsigned-install.sh` v release); volitelný podpis v CI jen pro firmu s Apple účtem.
