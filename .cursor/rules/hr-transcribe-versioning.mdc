@@ -35,4 +35,4 @@ version everywhere.
 Skip the bump only for pure internal refactors with no user-visible effect, or when the user
 explicitly waives it. When in doubt, bump the patch version.
 
-Current version: **1.1.0**.
+Current version: **1.1.1**.

@@ -41,8 +41,8 @@ jobs:
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -86,7 +86,7 @@ jobs:
         run: cp ../../scripts/mac-unsigned-install.sh release/
         working-directory: apps/desktop
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: |
@@ -108,7 +108,7 @@ jobs:
       contents: write
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
@@ -125,14 +125,15 @@ jobs:
           ls -la release-assets/
           test "$(find release-assets -type f | wc -l)" -gt 0
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
           generate_release_notes: true
           body: |
-            Desktop installers for Windows and macOS. See [changelog](https://github.com/${{ github.repository }}/blob/main/docs/changelog.md).
+            Desktop installers for Windows and macOS. See [changelog](https://github.com/${{ github.repository }}/blob/master/docs/changelog.md).
 
             ### macOS (bez notarizace)
 
@@ -142,7 +143,5 @@ jobs:
             2. Spusťte dvojklikem. Objeví se „Apple nemůže zkontrolovat, zda aplikace neobsahuje škodlivý software“ → **Hotovo**.
             3. **Nastavení systému → Soukromí a zabezpečení** → dole u zmínky o HR Přepisovači klikněte **Přesto otevřít** → potvrďte.
 
-            Pokud místo toho hlásí **„aplikace je poškozena“** (starší release), spusťte v Terminálu `mac-unsigned-install.sh` z tohoto release — provede `xattr -cr` i ad-hoc `codesign`. Podrobně: [installation.cs.md](https://github.com/${{ github.repository }}/blob/main/docs/installation.cs.md#macos-bez-apple-developer-účtu).
+            Pokud místo toho hlásí **„aplikace je poškozena“** (starší release), spusťte v Terminálu `mac-unsigned-install.sh` z tohoto release — provede `xattr -cr` i ad-hoc `codesign`. Podrobně: [installation.cs.md](https://github.com/${{ github.repository }}/blob/master/docs/installation.cs.md#macos-bez-apple-developer-účtu).
           files: release-assets/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -65,10 +65,11 @@ Repository: [github.com/radekboukal/hr-transcribe](https://github.com/radekbouka
 
 | Workflow | File | Purpose |
 |----------|------|---------|
-| **CI** | [.github/workflows/ci.yml](../.github/workflows/ci.yml) | `npm test` on every PR and push to `main` (no installers) |
-| **Desktop release** | [.github/workflows/desktop-release.yml](../.github/workflows/desktop-release.yml) | Windows + macOS packages |
+| **Desktop release** | [.github/workflows/desktop-release.yml](../.github/workflows/desktop-release.yml) | Windows + macOS packages (tests included) |
 
-Both workflows run `npm ci` against npmjs.org, then `node node_modules/electron/install.js` (because `ignore-scripts=true` in `.npmrc`).
+There is no separate CI workflow — tests run inside the release build. Run `npm test` locally before tagging.
+
+The workflow runs `npm ci` against npmjs.org, then `node node_modules/electron/install.js` (because `ignore-scripts=true` in `.npmrc`).
 
 The desktop release job runs `npm run verify:package` in `apps/desktop` after `electron-builder` to ensure packaged renderer CSS is present and inlined into HTML (guards against broken modal layout).
 

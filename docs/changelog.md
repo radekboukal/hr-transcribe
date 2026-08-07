@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.1 — 2026-08-07
+
+- CI/release: aktualizovány GitHub Actions na runtime Node 24 — `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `softprops/action-gh-release@v3`. Runnery už Node 20 jen emulují a hlásí deprecation; s novými verzemi je log čistý. Token pro publikaci release se předává vstupem `token` (v3 už nečte `GITHUB_TOKEN` z `env`).
+- CI: **zrušen workflow `ci.yml`** — nepoužíval se a spouštěl se na branch `main`, který v repu neexistuje (hlavní branch je `master`), takže na push nikdy neběžel. Testy zůstávají součástí desktop release buildu.
+- Release: odkazy v textu release (changelog, `installation.cs.md`) míří na `blob/master` místo neexistujícího `blob/main` — dřív vracely 404.
+
 ## 1.1.0 — 2026-08-07
 
 - Přepis: **ořez ticha (Silero VAD)** — whisper.cpp `--vad` s modelem `model-vad-silero-v5` (0,9 MB). U pohovorů obvykle zkrátí dekódované audio o 30–50 % a potlačí halucinace v tichu. Zapnuto ve výchozím stavu, vypínatelné v Konfiguraci. Chybějící VAD model přepis nezablokuje — jen se neořezává.

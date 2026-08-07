@@ -1,6 +1,6 @@
 {
   "name": "@hr-transcribe/stt",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -17,8 +17,8 @@
     "test": "npm run build -w @hr-transcribe/artifacts -w @hr-transcribe/core && vitest run --config vitest.config.mjs"
   },
   "dependencies": {
-    "@hr-transcribe/artifacts": "1.1.0",
-    "@hr-transcribe/core": "1.1.0"
+    "@hr-transcribe/artifacts": "1.1.1",
+    "@hr-transcribe/core": "1.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -1,6 +1,6 @@
 {
   "name": "@hr-transcribe/desktop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Offline HR interview transcription (whisper.cpp)",
   "author": "Unicorn",
   "hrTranscribe": {
@@ -22,9 +22,9 @@
     "verify:package": "node scripts/verify-packaged-renderer.mjs"
   },
   "dependencies": {
-    "@hr-transcribe/artifacts": "1.1.0",
-    "@hr-transcribe/core": "1.1.0",
-    "@hr-transcribe/stt": "1.1.0"
+    "@hr-transcribe/artifacts": "1.1.1",
+    "@hr-transcribe/core": "1.1.1",
+    "@hr-transcribe/stt": "1.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

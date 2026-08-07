@@ -63,10 +63,11 @@ Repo: [github.com/radekboukal/hr-transcribe](https://github.com/radekboukal/hr-t
 
 | Workflow | Soubor | Účel |
 |----------|--------|------|
-| **CI** | [.github/workflows/ci.yml](../.github/workflows/ci.yml) | `npm test` u každého PR a push na `main` (bez instalátorů) |
-| **Desktop release** | [.github/workflows/desktop-release.yml](../.github/workflows/desktop-release.yml) | Balíčky Windows + macOS |
+| **Desktop release** | [.github/workflows/desktop-release.yml](../.github/workflows/desktop-release.yml) | Balíčky Windows + macOS (včetně testů) |
 
-Oba workflow spouštějí `npm ci` z npmjs.org a `node node_modules/electron/install.js` (kvůli `ignore-scripts=true` v `.npmrc`).
+Samostatný CI workflow neexistuje — testy běží v rámci release buildu. Před tagováním spusť `npm test` lokálně.
+
+Workflow spouští `npm ci` z npmjs.org a `node node_modules/electron/install.js` (kvůli `ignore-scripts=true` v `.npmrc`).
 
 Desktop release po `electron-builder` spouští `npm run verify:package` v `apps/desktop` — ověří, že zabalený renderer obsahuje CSS a že `settings.html` má vložené styly (ochrana proti rozbitému layoutu modalů).
 
