@@ -86,7 +86,14 @@
           <p id="audio-path" class="drop-label muted">
             Přetáhněte audio sem nebo vyberte soubor
           </p>
-          <button type="button" id="btn-pick" class="btn btn-secondary btn-sm">Vybrat soubor</button>
+          <div class="drop-actions">
+            <button type="button" id="btn-pick" class="btn btn-secondary btn-sm">
+              Vybrat soubor
+            </button>
+            <button type="button" id="btn-pick-batch" class="btn btn-ghost btn-sm">
+              Vybrat víc souborů…
+            </button>
+          </div>
         </div>
         <p id="audio-formats-hint" class="muted small audio-formats-hint"></p>
 
@@ -99,6 +106,7 @@
             </select>
           </label>
         </div>
+        <p id="diarization-warning" class="feedback warning" role="status" hidden></p>
 
         <label class="field-compact">
           <span class="field-label">Poznámka pro AI (volitelné)</span>
@@ -142,8 +150,39 @@
             >
           </p>
         </div>
+
+        <div id="local-summary-wrap" class="local-summary" hidden>
+          <button type="button" id="btn-local-summary" class="btn btn-secondary btn-block">
+            Vytvořit shrnutí v počítači
+          </button>
+          <p id="local-summary-feedback" class="feedback" role="status"></p>
+          <textarea id="local-summary-text" rows="10" readonly hidden></textarea>
+          <button type="button" id="btn-copy-summary" class="btn btn-ghost btn-sm" hidden>
+            Zkopírovat shrnutí
+          </button>
+        </div>
       </section>
       </div>
+
+      <section class="panel panel-queue" id="panel-queue" aria-labelledby="queue-title" hidden>
+        <div class="panel-head">
+          <h2 id="queue-title">Fronta přepisů</h2>
+          <span id="queue-summary" class="muted small"></span>
+        </div>
+        <ul id="queue-items" class="queue-list" aria-live="polite"></ul>
+        <div class="queue-actions">
+          <button type="button" id="btn-queue-start" class="btn btn-primary btn-sm">
+            Spustit frontu
+          </button>
+          <button type="button" id="btn-queue-stop" class="btn btn-secondary btn-sm" hidden>
+            Zastavit frontu
+          </button>
+          <button type="button" id="btn-queue-clear" class="btn btn-ghost btn-sm">
+            Uklidit dokončené
+          </button>
+        </div>
+        <p id="queue-status" class="feedback" role="status"></p>
+      </section>
     </div>
     <script src="app.js"></script>
   </body>

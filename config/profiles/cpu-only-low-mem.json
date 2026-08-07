@@ -7,10 +7,11 @@
   },
   "prefer": {
     "acceleration": "cpu",
-    "packId": "whisper-darwin-arm64-cpu",
+    "packId": "whisper-win-x64-blas",
+    "packFallbackIds": [],
     "modelId": "model-small",
     "languageDefault": "cs"
   },
-  "whisper": { "threads": null, "extraArgs": [] },
-  "notes": "Low-memory CPU fallback — matcher should remap packId to win/linux CPU packs by OS"
+  "whisper": { "threads": null, "extraArgs": [], "decode": { "beamSize": 3, "bestOf": 1 } },
+  "notes": "Slabé CPU / málo RAM — menší model a lehčí dekódování"
 }

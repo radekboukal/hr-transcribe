@@ -4,6 +4,11 @@ import { spawn } from "node:child_process";
 import type { TranscribeProgress } from "@hr-transcribe/core";
 import { TranscriptionEmptyError } from "@hr-transcribe/core";
 import { TranscribeCancelledError } from "@hr-transcribe/core";
+import {
+  whisperDecodeArgs,
+  whisperInitialPromptArgs,
+  whisperVadArgs,
+} from "@hr-transcribe/core";
 import { ensureArtifact, getArtifactEntry, type Registry } from "@hr-transcribe/artifacts";
 import type { TranscribeOptions, TranscribeResult } from "./SttBackend.js";
 import type { SttBackend } from "./SttBackend.js";
@@ -136,6 +141,8 @@ export class WhisperCppBackend implements SttBackend {
   readonly id = "whisper-cpp";
   private packDir: string | null = null;
   private modelPath: string | null = null;
+  private vadModelPath: string | null = null;
+  private vadModelId: string | null = null;
 
   constructor(private readonly options: WhisperCppBackendOptions) {}
 
@@ -157,6 +164,35 @@ export class WhisperCppBackend implements SttBackend {
     const modelEntry = getArtifactEntry(this.options.registry, opts.modelId, "model");
     this.packDir = pack.localPath;
     this.modelPath = findModelFile(model.localPath, modelEntry.asset);
+
+    await this.ensureVadModel(opts);
+  }
+
+  /** VAD is optional: a failed download degrades to transcription without VAD. */
+  private async ensureVadModel(opts: TranscribeOptions): Promise<void> {
+    const vad = opts.vad;
+    if (!vad) {
+      this.vadModelPath = null;
+      this.vadModelId = null;
+      return;
+    }
+    if (this.vadModelPath && this.vadModelId === vad.modelId) return;
+
+    try {
+      const artifact = await ensureArtifact({
+        id: vad.modelId,
+        kind: "model",
+        registry: this.options.registry,
+        userDataDir: opts.userDataDir,
+        fetchImpl: this.options.fetchImpl,
+      });
+      const entry = getArtifactEntry(this.options.registry, vad.modelId, "model");
+      this.vadModelPath = findModelFile(artifact.localPath, entry.asset);
+      this.vadModelId = vad.modelId;
+    } catch {
+      this.vadModelPath = null;
+      this.vadModelId = null;
+    }
   }
 
   async transcribe(audioPath: string, opts: TranscribeOptions): Promise<TranscribeResult> {
@@ -187,6 +223,16 @@ export class WhisperCppBackend implements SttBackend {
     if (opts.tinydiarize) {
       args.push("-oj");
     }
+    if (opts.decode) {
+      args.push(...whisperDecodeArgs(opts.decode));
+    }
+    if (opts.initialPrompt) {
+      args.push(...whisperInitialPromptArgs(opts.initialPrompt));
+    }
+    if (opts.vad && this.vadModelPath) {
+      args.push(...whisperVadArgs(this.vadModelPath, opts.vad.settings));
+    }
+    // User/profile overrides come last so an explicit flag wins over the defaults above.
     if (opts.extraArgs?.length) args.push(...opts.extraArgs);
 
     const startedAt = Date.now();

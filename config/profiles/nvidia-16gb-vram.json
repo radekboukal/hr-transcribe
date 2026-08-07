@@ -8,11 +8,12 @@
   },
   "prefer": {
     "acceleration": "cuda",
-    "packId": "whisper-win-x64-cpu",
-    "modelId": "model-medium",
+    "packId": "whisper-win-x64-cuda12",
+    "packFallbackIds": ["whisper-win-x64-cuda11", "whisper-win-x64-blas"],
+    "modelId": "model-large-v3-q5",
     "languageDefault": "cs"
   },
   "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "nvidia-8gb-vram",
-  "notes": "High-VRAM NVIDIA — CUDA pack TBD"
+  "notes": "NVIDIA 16 GB+ VRAM — large-v3 q5 na cuBLAS 12.4"
 }

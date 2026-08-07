@@ -7,11 +7,12 @@
   },
   "prefer": {
     "acceleration": "vulkan",
-    "packId": "whisper-win-x64-cpu",
+    "packId": "whisper-win-x64-vulkan",
+    "packFallbackIds": ["whisper-win-x64-blas"],
     "modelId": "model-small",
     "languageDefault": "cs"
   },
   "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "cpu-only-16gb-plus",
-  "notes": "Intel iGPU Vulkan pack TBD"
+  "notes": "Intel iGPU přes Vulkan — Vulkan pack se sestavuje interně, do té doby BLAS/CPU"
 }

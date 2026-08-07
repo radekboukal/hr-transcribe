@@ -9,10 +9,11 @@
   "prefer": {
     "acceleration": "metal",
     "packId": "whisper-darwin-arm64-metal",
+    "packFallbackIds": ["whisper-darwin-arm64-cpu"],
     "modelId": "model-small",
     "languageDefault": "cs"
   },
   "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "cpu-only-low-mem",
-  "notes": "Conservative Apple Silicon / low RAM"
+  "notes": "Apple Silicon 8 GB — Metal, degraduje na CPU pack"
 }

@@ -7,11 +7,23 @@ export type AudioProbeResult = {
   container: string | null;
   codec: string | null;
   lossless: boolean | null;
+  sampleRate: number | null;
+  channels: number | null;
   extension: string | null;
   detectedFormatLabel: string | null;
   extensionMismatch: boolean;
   mismatchDetail: string | null;
 };
+
+/** whisper.cpp reads 16 kHz mono PCM natively — such a file needs no ffmpeg pass. */
+export function isWhisperReadyWav(probe: AudioProbeResult): boolean {
+  return (
+    probe.readable &&
+    probe.sampleRate === 16_000 &&
+    probe.channels === 1 &&
+    (probe.codec ?? "").toUpperCase().includes("PCM")
+  );
+}
 
 function normalizeCodec(codec: string | undefined): string {
   return (codec ?? "").toUpperCase();
@@ -70,6 +82,8 @@ export async function probeAudioInput(filePath: string): Promise<AudioProbeResul
       container,
       codec,
       lossless,
+      sampleRate: meta.format.sampleRate ?? null,
+      channels: meta.format.numberOfChannels ?? null,
       extension,
       detectedFormatLabel,
       extensionMismatch: mismatch,
@@ -82,6 +96,8 @@ export async function probeAudioInput(filePath: string): Promise<AudioProbeResul
       container: null,
       codec: null,
       lossless: null,
+      sampleRate: null,
+      channels: null,
       extension,
       detectedFormatLabel: null,
       extensionMismatch: false,

@@ -54,6 +54,42 @@ describe("runTranscribeJob", () => {
     expect(capturedOpts?.extraArgs).toContain("-tdrz");
   });
 
+  it("logs a diagnostic when diarization runs on a non-English recording", async () => {
+    const diagnostics: string[] = [];
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => ({
+        transcript: "Speaker 1: ahoj",
+        language: opts.language,
+        profileId: opts.profileId,
+      }),
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-diar-lang-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    const run = (language: "cs" | "en") =>
+      runTranscribeJob({
+        audioPath,
+        language,
+        speakerDiarizationEnabled: true,
+        userDataDir: path.join(tmp, "userdata"),
+        profilesDir: profilesDir(),
+        promptsDir: path.join(repoRoot(), "prompts"),
+        backend,
+        onDiagnostic: (message) => diagnostics.push(message),
+      });
+
+    await run("cs");
+    expect(diagnostics.some((m) => m.includes("Diarizace na neanglické"))).toBe(true);
+
+    diagnostics.length = 0;
+    await run("en");
+    expect(diagnostics.some((m) => m.includes("Diarizace na neanglické"))).toBe(false);
+  });
+
   it("wires backend and fills prompt", async () => {
     const backend: SttBackendLike = {
       id: "mock",
@@ -90,6 +126,206 @@ describe("runTranscribeJob", () => {
     expect(fs.readFileSync(path.join(tmp, "sample.txt"), "utf8")).toBe(
       "Šablona HR\n\nTest přepis\n"
     );
+  });
+
+  it("passes VAD, initial prompt and decode params to the backend", async () => {
+    let capturedOpts: Parameters<SttBackendLike["transcribe"]>[1] | null = null;
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => {
+        capturedOpts = opts;
+        return {
+          transcript: "Dobrý den, jmenuji se Jana Nováková a pracuji jako vývojářka.",
+          language: opts.language,
+          profileId: opts.profileId,
+        };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-opts-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      whisperVocabulary: "Nováková, uuAiChat",
+      decodeMode: "fast",
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(capturedOpts!.vad?.modelId).toBe("model-vad-silero-v5");
+    expect(capturedOpts!.initialPrompt).toContain("Nováková, uuAiChat");
+    expect(capturedOpts!.decode).toEqual({ temperature: 0, beamSize: 3, bestOf: 1 });
+  });
+
+  it("omits VAD when disabled in settings", async () => {
+    let capturedOpts: Parameters<SttBackendLike["transcribe"]>[1] | null = null;
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => {
+        capturedOpts = opts;
+        return { transcript: "ahoj", language: opts.language, profileId: opts.profileId };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-novad-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      vadEnabled: false,
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(capturedOpts!.vad).toBeNull();
+  });
+
+  it("retries with escalated decode params when the transcript looks broken", async () => {
+    const seen: Array<{ temperature: number; beamSize: number }> = [];
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => {
+        seen.push({
+          temperature: opts.decode!.temperature,
+          beamSize: opts.decode!.beamSize,
+        });
+        const looping = seen.length === 1;
+        return {
+          transcript: looping
+            ? Array.from({ length: 200 }, () => "Titulky vytvořil někdo jiný.").join("\n")
+            : "Dobrý den, povězte mi něco o své poslední pozici a o tom, co vás motivuje.",
+          language: opts.language,
+          profileId: opts.profileId,
+        };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-retry-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    const result = await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      decodeMode: "balanced",
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(seen).toHaveLength(2);
+    expect(seen[1]!.temperature).toBeGreaterThan(seen[0]!.temperature);
+    expect(result.attempts).toBe(2);
+    expect(result.transcript).toContain("motivuje");
+  });
+
+  it("does not retry when retryOnWeakTranscript is off", async () => {
+    let calls = 0;
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => {
+        calls += 1;
+        return {
+          transcript: Array.from({ length: 200 }, () => "Pořád to samé.").join("\n"),
+          language: opts.language,
+          profileId: opts.profileId,
+        };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-noretry-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    const result = await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      retryOnWeakTranscript: false,
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(calls).toBe(1);
+    expect(result.attempts).toBe(1);
+  });
+
+  it("falls back to the original audio when ffmpeg is unavailable", async () => {
+    let receivedPath = "";
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (audio, opts) => {
+        receivedPath = audio;
+        return { transcript: "ahoj", language: opts.language, profileId: opts.profileId };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-noffmpeg-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    const result = await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      audioPreparation: {
+        ffmpegPath: null,
+        cacheDir: path.join(tmp, "cache"),
+        normalization: "loudnorm",
+      },
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(receivedPath).toBe(audioPath);
+    expect(result.audioPrepared).toBe(false);
+  });
+
+  it("reports a runtime pack fallback when the preferred pack is not installed", async () => {
+    let capturedPackId = "";
+    const backend: SttBackendLike = {
+      id: "mock",
+      ensureReady: async () => {},
+      transcribe: async (_audio, opts) => {
+        capturedPackId = opts.packId;
+        return { transcript: "ahoj", language: opts.language, profileId: opts.profileId };
+      },
+    };
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-packfb-"));
+    const audioPath = path.join(tmp, "sample.wav");
+    fs.writeFileSync(audioPath, "x");
+
+    const result = await runTranscribeJob({
+      audioPath,
+      language: "cs",
+      profileOverrideId: "nvidia-8gb-vram",
+      isPackInstalled: (packId) => packId === "whisper-win-x64-cpu",
+      userDataDir: path.join(tmp, "userdata"),
+      profilesDir: profilesDir(),
+      promptsDir: path.join(repoRoot(), "prompts"),
+      backend,
+    });
+
+    expect(capturedPackId).toBe("whisper-win-x64-cpu");
+    expect(result.packFallbackUsed).toBe(true);
   });
 
   it("finalizes transcript beside anchor when transcoding from cache wav", async () => {

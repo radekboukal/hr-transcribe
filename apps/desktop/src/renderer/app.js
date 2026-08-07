@@ -1,5 +1,9 @@
 let lastTranscriptPath = "";
+let lastTranscript = "";
 let lastReadiness = null;
+let localSummaryEnabled = false;
+let appOptions = null;
+let speakerDiarizationEnabled = false;
 /** When true, user expanded setup panel while ready; do not auto-collapse. */
 let setupPinnedOpen = false;
 
@@ -100,12 +104,16 @@ async function runTranscribeJobUi(audioPath, language, templateSection, options 
   const hasTranscript =
     Boolean(result.transcriptPath) && Boolean(result.transcript?.trim());
   if (hasTranscript) {
+    lastTranscript = result.transcript;
     setTranscriptResult(result.transcriptPath);
+    updateLocalSummaryVisibility();
     setTranscribeStatus(
       successMessage ?? "Přepis je hotový.",
       "success"
     );
   } else {
+    lastTranscript = "";
+    updateLocalSummaryVisibility();
     setTranscriptResult("");
     throw new Error(
       "TRANSCRIPTION_EMPTY: Přepis se nevytvořil — zkuste jiný formát nebo převod na WAV."
@@ -147,6 +155,15 @@ function friendlyError(err) {
   }
   if (/FFMPEG_MISSING:/i.test(raw)) {
     return "Chybí ffmpeg pro převod. V kroku 1 stáhněte potřebné soubory (včetně převodu audio).";
+  }
+  if (/LLM_(BINARY|MODEL)_MISSING:/i.test(raw)) {
+    return "Lokální shrnutí není připravené — v Konfiguraci stáhněte nástroj a jazykový model.";
+  }
+  if (/LLM_EMPTY:/i.test(raw)) {
+    return "Lokální model nevrátil žádný text. Zkuste kratší přepis.";
+  }
+  if (/QUEUE_BUSY:/i.test(raw)) {
+    return "Právě běží fronta přepisů — počkejte na dokončení, nebo ji zastavte.";
   }
   return raw;
 }
@@ -316,6 +333,201 @@ async function refreshReadiness() {
   updateSetupUi(readiness);
 }
 
+const QUEUE_STATUS_LABELS = {
+  pending: "čeká",
+  running: "probíhá",
+  done: "hotovo",
+  error: "chyba",
+  cancelled: "zrušeno",
+};
+
+function setQueueStatus(text, kind = "") {
+  const el = document.getElementById("queue-status");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "feedback" + (kind ? ` ${kind}` : "");
+}
+
+function queueItemDetail(item) {
+  if (item.status === "running" && item.progress) {
+    const percent = item.progress.percent;
+    return percent != null
+      ? `${item.progress.message} (${percent} %)`
+      : item.progress.message;
+  }
+  if (item.status === "error") return item.error ?? "Přepis selhal.";
+  if (item.status === "done") return item.transcriptPath ?? "";
+  return "";
+}
+
+function renderQueueItem(item) {
+  const li = document.createElement("li");
+  li.className = `queue-item queue-${item.status}`;
+
+  const main = document.createElement("div");
+  main.className = "queue-item-main";
+
+  const name = document.createElement("span");
+  name.className = "queue-item-name";
+  name.textContent = item.fileName;
+  name.title = item.audioPath;
+
+  const status = document.createElement("span");
+  status.className = "queue-item-status";
+  status.textContent = QUEUE_STATUS_LABELS[item.status] ?? item.status;
+
+  main.append(name, status);
+
+  const detail = document.createElement("p");
+  detail.className = "queue-item-detail muted small";
+  detail.textContent = queueItemDetail(item);
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn btn-ghost btn-sm queue-item-remove";
+  remove.textContent = item.status === "running" ? "Zastavit" : "Odebrat";
+  remove.addEventListener("click", async () => {
+    remove.disabled = true;
+    try {
+      renderQueue(await window.hrTranscribe.removeFromQueue(item.id));
+    } catch (err) {
+      setQueueStatus(friendlyError(err), "error");
+    }
+  });
+
+  li.append(main, detail, remove);
+
+  if (item.status === "done" && item.transcriptPath) {
+    detail.className = "queue-item-detail";
+    detail.textContent = "";
+    const link = document.createElement("a");
+    link.href = "#";
+    link.className = "transcript-file-link";
+    link.textContent = basename(item.transcriptPath);
+    link.title = item.transcriptPath;
+    link.addEventListener("click", async (e) => {
+      e.preventDefault();
+      await window.hrTranscribe.openPath(item.transcriptPath);
+    });
+    detail.appendChild(link);
+  }
+
+  return li;
+}
+
+function renderQueue(snapshot) {
+  const panel = document.getElementById("panel-queue");
+  const list = document.getElementById("queue-items");
+  const summary = document.getElementById("queue-summary");
+  const startBtn = document.getElementById("btn-queue-start");
+  const stopBtn = document.getElementById("btn-queue-stop");
+  if (!panel || !list) return;
+
+  panel.hidden = snapshot.items.length === 0;
+  list.innerHTML = "";
+  for (const item of snapshot.items) {
+    list.appendChild(renderQueueItem(item));
+  }
+
+  if (summary) {
+    summary.textContent = `${snapshot.pendingCount} čeká · ${snapshot.doneCount} hotovo${
+      snapshot.errorCount > 0 ? ` · ${snapshot.errorCount} chyb` : ""
+    }`;
+  }
+  if (startBtn) {
+    startBtn.hidden = snapshot.running;
+    startBtn.disabled = snapshot.pendingCount === 0;
+  }
+  if (stopBtn) stopBtn.hidden = !snapshot.running;
+}
+
+async function refreshQueue() {
+  if (!window.hrTranscribe?.listQueue) return;
+  renderQueue(await window.hrTranscribe.listQueue());
+}
+
+function currentLanguage() {
+  return document.getElementById("language")?.value === "en" ? "en" : "cs";
+}
+
+function currentTemplateSection() {
+  return document.getElementById("template-section")?.value?.trim() || undefined;
+}
+
+async function enqueueAudioPaths(audioPaths) {
+  if (audioPaths.length === 0) return;
+  const result = await window.hrTranscribe.addToQueue({
+    audioPaths,
+    language: currentLanguage(),
+    templateSection: currentTemplateSection(),
+  });
+  renderQueue(result.snapshot);
+  if (result.rejected.length > 0) {
+    setQueueStatus(
+      `${result.rejected.length} soubor(ů) přeskočeno: ${result.rejected[0].message}`,
+      "warning"
+    );
+  } else {
+    setQueueStatus(
+      `Přidáno ${result.added} nahrávek. Spusťte frontu, přepisy poběží po sobě.`,
+      "success"
+    );
+  }
+}
+
+/**
+ * The tinydiarize model replaces the profile model with English-only weights, so on a Czech
+ * recording it silently wrecks the transcript. Warn where the language is actually chosen.
+ */
+function updateDiarizationWarning() {
+  const el = document.getElementById("diarization-warning");
+  if (!el) return;
+
+  const supported = appOptions?.diarizationLanguages ?? ["en"];
+  const mismatched = speakerDiarizationEnabled && !supported.includes(currentLanguage());
+
+  el.hidden = !mismatched;
+  el.textContent = mismatched
+    ? `Rozpoznávání mluvčích používá model ${appOptions?.diarizationModelId ?? "model-small-en-tdrz"}, který umí jen anglicky — u české nahrávky bude přepis výrazně horší. Vypněte ho v Nastavení → Rozpoznávání mluvčích, nebo zvolte English.`
+    : "";
+}
+
+async function refreshDiarizationSetting() {
+  if (!window.hrTranscribe?.getSettings) return;
+  try {
+    const settings = await window.hrTranscribe.getSettings();
+    speakerDiarizationEnabled = settings.speakerDiarizationEnabled === true;
+  } catch {
+    speakerDiarizationEnabled = false;
+  }
+  updateDiarizationWarning();
+}
+
+function setLocalSummaryFeedback(text, kind = "") {
+  const el = document.getElementById("local-summary-feedback");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "feedback" + (kind ? ` ${kind}` : "");
+}
+
+function updateLocalSummaryVisibility() {
+  const wrap = document.getElementById("local-summary-wrap");
+  if (!wrap) return;
+  wrap.hidden = !localSummaryEnabled || !lastTranscript.trim();
+}
+
+async function refreshLocalSummaryAvailability() {
+  if (!window.hrTranscribe?.getLocalSummaryStatus) return;
+  try {
+    const status = await window.hrTranscribe.getLocalSummaryStatus();
+    localSummaryEnabled =
+      status.enabled && status.supported && status.packInstalled && status.modelInstalled;
+  } catch {
+    localSummaryEnabled = false;
+  }
+  updateLocalSummaryVisibility();
+}
+
 function setReadinessFeedback(text, kind = "") {
   const status = document.getElementById("readiness-status");
   if (!status) return;
@@ -333,13 +545,28 @@ async function init() {
 
     window.hrTranscribe.onSettingsChanged(() => {
       void refreshReadiness();
+      void refreshLocalSummaryAvailability();
+      void refreshDiarizationSetting();
+    });
+
+    document.getElementById("language")?.addEventListener("change", () => {
+      updateDiarizationWarning();
     });
 
     window.hrTranscribe.onJobProgress?.((progress) => {
       updateTranscribeProgress(progress);
     });
 
+    window.hrTranscribe.onQueueChanged?.((snapshot) => {
+      renderQueue(snapshot);
+    });
+
+    appOptions = await window.hrTranscribe.getOptions();
+
     await refreshReadiness();
+    await refreshQueue();
+    await refreshLocalSummaryAvailability();
+    await refreshDiarizationSetting();
 
     const formats = await window.hrTranscribe.getSupportedAudioFormats();
     const hint = document.getElementById("audio-formats-hint");
@@ -372,8 +599,16 @@ function setupAudioDrop() {
   zone.addEventListener("drop", (e) => {
     e.preventDefault();
     zone.classList.remove("drag-over");
-    const file = e.dataTransfer?.files?.[0];
-    if (file?.path) void applyAudioPath(file.path);
+    const paths = Array.from(e.dataTransfer?.files ?? [])
+      .map((file) => file.path)
+      .filter(Boolean);
+    if (paths.length === 0) return;
+    // A single file keeps the direct one-shot flow; several files go to the queue.
+    if (paths.length === 1) {
+      void applyAudioPath(paths[0]);
+      return;
+    }
+    void enqueueAudioPaths(paths);
   });
 }
 
@@ -584,6 +819,83 @@ document.getElementById("transcript-folder-link")?.addEventListener("click", asy
     status.textContent = res.error || "Složku se nepodařilo otevřít.";
     status.className = "feedback error";
   }
+});
+
+document.getElementById("btn-pick-batch")?.addEventListener("click", async () => {
+  try {
+    const paths = await window.hrTranscribe.openAudioMulti();
+    if (paths.length === 0) return;
+    await enqueueAudioPaths(paths);
+  } catch (err) {
+    setQueueStatus(friendlyError(err), "error");
+  }
+});
+
+document.getElementById("btn-queue-start")?.addEventListener("click", async () => {
+  if (lastReadiness?.backendMode === "whisper" && !lastReadiness.readyForWhisper) {
+    setQueueStatus(
+      "Nejdřív dokončete přípravu — tlačítko „Stáhnout potřebné soubory“ v kroku 1.",
+      "error"
+    );
+    return;
+  }
+  const res = await window.hrTranscribe.startQueue();
+  if (!res.ok) {
+    setQueueStatus(res.error ?? "Frontu se nepodařilo spustit.", "error");
+    return;
+  }
+  setQueueStatus("Fronta běží — nahrávky se přepisují po jedné.");
+});
+
+document.getElementById("btn-queue-stop")?.addEventListener("click", async () => {
+  await window.hrTranscribe.stopQueue();
+  setQueueStatus("Fronta zastavena.");
+});
+
+document.getElementById("btn-queue-clear")?.addEventListener("click", async () => {
+  renderQueue(await window.hrTranscribe.clearFinishedQueue());
+  setQueueStatus("");
+});
+
+document.getElementById("btn-local-summary")?.addEventListener("click", async () => {
+  const button = document.getElementById("btn-local-summary");
+  const output = document.getElementById("local-summary-text");
+  const copyBtn = document.getElementById("btn-copy-summary");
+  if (!lastTranscript.trim()) return;
+
+  if (button) button.disabled = true;
+  setLocalSummaryFeedback("Spouštím lokální model — první běh trvá déle…");
+
+  try {
+    const result = await window.hrTranscribe.runLocalSummary({
+      transcript: lastTranscript,
+      language: currentLanguage(),
+      templateSection: currentTemplateSection(),
+    });
+    if (output) {
+      output.value = result.summary;
+      output.hidden = false;
+    }
+    if (copyBtn) copyBtn.hidden = false;
+    setLocalSummaryFeedback(
+      result.truncated
+        ? "Shrnutí hotové. Přepis byl pro model zkrácen — zkontrolujte konec pohovoru ručně."
+        : `Shrnutí hotové za ${Math.round(result.elapsedMs / 1000)} s.`,
+      result.truncated ? "warning" : "success"
+    );
+  } catch (err) {
+    setLocalSummaryFeedback(friendlyError(err), "error");
+  } finally {
+    if (button) button.disabled = false;
+    resetTranscribeProgress();
+  }
+});
+
+document.getElementById("btn-copy-summary")?.addEventListener("click", async () => {
+  const output = document.getElementById("local-summary-text");
+  if (!output?.value) return;
+  await window.hrTranscribe.copyToClipboard(output.value);
+  setLocalSummaryFeedback("Shrnutí zkopírováno do schránky.", "success");
 });
 
 setupAudioDrop();

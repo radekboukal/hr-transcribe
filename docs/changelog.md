@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-08-07
+
+- Přepis: **ořez ticha (Silero VAD)** — whisper.cpp `--vad` s modelem `model-vad-silero-v5` (0,9 MB). U pohovorů obvykle zkrátí dekódované audio o 30–50 % a potlačí halucinace v tichu. Zapnuto ve výchozím stavu, vypínatelné v Konfiguraci. Chybějící VAD model přepis nezablokuje — jen se neořezává.
+- Přepis: **náročnost dekódování** (`smart` / `quality` / `balanced` / `fast`) mapovaná na `--beam-size`, `--best-of`, `--temperature`. `smart` volí podle délky nahrávky (do 10 min beam 8, do 25 min beam 5, delší beam 3). Profil může první pokus přepsat přes `whisper.decode`.
+- Přepis: **slovník vlastních jmen** předávaný whisperu přes `--prompt` spolu s doménovým promptem pro pohovory. Nejvíc pomáhá u jmen uchazečů a interní terminologie.
+- Přepis: **detekce poškozeného výsledku a opakování** — prázdný text, téměř nulový počet znaků na sekundu audia nebo dokola stejná věta spustí další pokus s vyšší teplotou. U nahrávek nad 25 min je povolen jeden opakovaný pokus, jinak dva.
+- Audio: **vyrovnání hlasitosti** (`loudnorm` / `speechnorm` / vypnuto) a převod na 16 kHz mono WAV se nově dělá **před každým přepisem**, ne až po selhání. Výsledek se cachuje podle obsahu souboru a nastavení; selhání ffmpeg přepis nezablokuje.
+- Akcelerace: profily deklarují **řetěz balíčků** (CUDA 12 → CUDA 11 → BLAS → CPU, Metal → CPU) a aplikace použije první nainstalovaný. Doplněny registry položky pro `whisper-win-x64-cuda12`, `cuda11` a `blas` z oficiálních releases whisper.cpp v1.9.1. Vulkan a Metal packy je stále nutné sestavit interně — do té doby profil degraduje a Konfigurace náhradu vypíše.
+- Přepis: **fronta pro dávkové zpracování** — výběr více souborů nebo přetažení více nahrávek zařadí přepisy do fronty, která běží po jednom. Průběh, zrušení jednotlivé položky i celé fronty, odkaz na výsledný přepis u každé nahrávky.
+- Rozpoznávání mluvčích: **varování u neanglických nahrávek**. Model `model-small-en-tdrz` nese váhy `small.en`, takže zapnutá diarizace nahradí multijazyčný model profilu anglickým a českou řeč přepíše jako angličtinu. Hlavní okno u volby jazyka varuje, když je diarizace zapnutá a jazyk není angličtina; okno Rozpoznávání mluvčích to uvádí přímo u přepínače a job to zapisuje do logu.
+- Shrnutí: volitelné **plně lokální shrnutí přepisu** přes llama.cpp jako runtime pack (bez nativního modulu, stejný princip jako whisper packy). Přepis tak nemusí opustit počítač. Vyžaduje 16 GB RAM a stažení ~5 GB modelu; ve výchozím stavu vypnuto.
+
+- macOS: opraven pád aplikace hned po spuštění (`EXC_BREAKPOINT`/`SIGTRAP` v `ElectronMain`, Apple Silicon / macOS 26). Ad-hoc podpis se dělal přes `codesign --deep --sign -` bez `--entitlements`, což zahodilo `com.apple.security.cs.allow-jit` a V8 nedostal paměť pro JIT. Nově se podepisuje zvnějšku dovnitř s entitlements (`afterPack` i `mac-unsigned-install.sh`) a build/CI kontroluje, že je allow-jit v podpisu.
 - macOS desktop release: ad-hoc `codesign` po zabalení (`afterPack` v `electron-builder.config.cjs`) — platný podpis místo neplatného po přebalení Electronu; Gatekeeper pak nabídne *Přesto otevřít* místo „aplikace je poškozena“.
 - Desktop release workflow: CI krok `Verify macOS signature` (`codesign --verify --strict`); release text s postupem přes Nastavení → Soukromí a zabezpečení.
 - macOS bez Apple Developer: `mac-unsigned-install.sh` doplňuje `xattr -cr` o ad-hoc podpis a ověření; CS dokumentace (`installation.cs.md`, `troubleshooting.cs.md`) rozlišuje hlášky „poškozena“ vs „Apple nemůže zkontrolovat“.

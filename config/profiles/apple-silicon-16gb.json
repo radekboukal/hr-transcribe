@@ -9,13 +9,11 @@
   "prefer": {
     "acceleration": "metal",
     "packId": "whisper-darwin-arm64-metal",
+    "packFallbackIds": ["whisper-darwin-arm64-cpu"],
     "modelId": "model-medium",
     "languageDefault": "cs"
   },
-  "whisper": {
-    "threads": null,
-    "extraArgs": []
-  },
+  "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "apple-silicon-8gb",
-  "notes": "Reference profile for Apple Silicon ~16 GB (e.g. M3)"
+  "notes": "Referenční profil pro Apple Silicon ~16 GB (např. M3)"
 }

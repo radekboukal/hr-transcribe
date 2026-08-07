@@ -65,15 +65,19 @@ jobs:
         working-directory: apps/desktop
         # Bundle musí mít PLATNÝ podpis (ad-hoc stačí). Bez něj macOS hlásí
         # „aplikace je poškozena“ a Nastavení nenabídne „Přesto otevřít“.
+        # A musí nést allow-jit — bez něj V8 nedostane JIT paměť a aplikace
+        # spadne na SIGTRAP do půl sekundy po spuštění.
         run: |
           set -euo pipefail
           found=0
           while IFS= read -r app; do
             found=1
             echo "== $app"
-            codesign --verify --strict --verbose=2 "$app"
+            codesign --verify --deep --strict --verbose=2 "$app"
             codesign --display --verbose=2 "$app" 2>&1 |
               grep -E 'Signature|Identifier|TeamIdentifier' || true
+            codesign --display --entitlements :- "$app" 2>/dev/null |
+              grep -q 'com.apple.security.cs.allow-jit'
           done < <(find release -maxdepth 2 -name '*.app' -type d)
           test "$found" -eq 1
       - name: Attach macOS unsigned install helper

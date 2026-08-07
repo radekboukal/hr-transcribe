@@ -29,6 +29,8 @@ import {
 
   ensureArtifact,
 
+  getArtifactEntry,
+
   getArtifactInstallPath,
 
   getArtifactStorageDirs,
@@ -40,6 +42,21 @@ import {
   type ArtifactLogger,
 
 } from "@hr-transcribe/artifacts";
+
+import {
+  AUDIO_NORMALIZATION_OPTIONS,
+  LlamaCppSummarizer,
+  LOCAL_SUMMARY_MODEL_ID,
+  MAX_WHISPER_PROMPT_CHARS,
+  SPEAKER_DIARIZATION_LANGUAGES,
+  SPEAKER_DIARIZATION_MODEL_ID,
+  WHISPER_DECODE_MODES,
+  TranscriptionQueue,
+  findLlamaBinaryInPackDir,
+  isLocalSummarySupported,
+  llamaBinaryNames,
+  resolveLlamaPackChain,
+} from "@hr-transcribe/core";
 
 import { MockSttBackend, WhisperCppBackend } from "@hr-transcribe/stt";
 
@@ -66,9 +83,11 @@ import {
 } from "./appLogger.js";
 
 import {
+  mergeAppSettings,
   readAppSettings,
   whisperThreadsOverrideFromSettings,
   writeAppSettings,
+  type AppSettings,
   type WhisperThreadsMode,
 } from "./userSettings.js";
 import { getAppAboutInfo, type BackendModeLabel } from "./appInfo.js";
@@ -187,6 +206,7 @@ async function artifactIdsForProfile(
     speakerDiarizationPreview !== undefined
       ? speakerDiarizationPreview
       : settings.speakerDiarizationEnabled === true;
+  const dataDir = userDataDir();
 
   return resolveTranscribeArtifacts({
 
@@ -196,8 +216,43 @@ async function artifactIdsForProfile(
 
     speakerDiarizationEnabled: diarize,
 
+    vadEnabled: settings.vadEnabled !== false,
+
+    isPackInstalled: (packId) => isArtifactInstalled(dataDir, "pack", packId),
+
   });
 
+}
+
+/** ffmpeg CLI for the transcode + loudness step; null until the pack is downloaded. */
+async function resolveFfmpegPathForJob(): Promise<string | null> {
+  const { ffmpegPackId } = await artifactIdsForProfile();
+  return resolveFfmpegBinaryPath(userDataDir(), ffmpegPackId);
+}
+
+/** Settings-derived part of a transcribe job, shared by the single run and the queue. */
+async function transcribeJobSettings(appSettings: AppSettings) {
+  const dataDir = userDataDir();
+  return {
+    profileOverrideId: profileOverrideFromUserSettings(),
+    whisperThreadsOverride: whisperThreadsOverrideFromSettings(appSettings),
+    speakerDiarizationEnabled: appSettings.speakerDiarizationEnabled === true,
+    vadEnabled: appSettings.vadEnabled !== false,
+    decodeMode: appSettings.decodeMode,
+    whisperVocabulary: appSettings.whisperVocabulary,
+    retryOnWeakTranscript: appSettings.retryOnWeakTranscript !== false,
+    audioPreparation: {
+      ffmpegPath: await resolveFfmpegPathForJob(),
+      cacheDir: path.join(dataDir, "cache", "transcode"),
+      normalization: appSettings.audioNormalization,
+    },
+    userDataDir: dataDir,
+    profilesDir: configPath("profiles"),
+    promptsDir: path.join(appRoot(), "prompts"),
+    isPackInstalled: (packId: string) => isArtifactInstalled(dataDir, "pack", packId),
+    onDiagnostic: (message: string, extra?: Record<string, unknown>) =>
+      logInfo(message, extra),
+  };
 }
 
 
@@ -214,14 +269,106 @@ let aboutWindow: BrowserWindow | null = null;
 let activeJobAbort: AbortController | null = null;
 let quitAfterJobCancel = false;
 
+const transcriptionQueue = new TranscriptionQueue();
+let queueRunning = false;
+let queueItemAbort: AbortController | null = null;
+let lastQueueNotifyAt = 0;
+
+function hasActiveWork(): boolean {
+  return activeJobAbort != null || queueRunning;
+}
+
+function cancelAllWork(): void {
+  activeJobAbort?.abort();
+  transcriptionQueue.cancelPending();
+  queueItemAbort?.abort();
+}
+
 function finishActiveJob(controller: AbortController): void {
   if (activeJobAbort === controller) {
     activeJobAbort = null;
   }
   clearJobProgressBar();
-  if (quitAfterJobCancel) {
+  if (quitAfterJobCancel && !hasActiveWork()) {
     quitAfterJobCancel = false;
     app.quit();
+  }
+}
+
+function notifyQueueChanged(force = true): void {
+  // Progress events fire several times per second; only the state changes need to be
+  // immediate, progress can be coalesced.
+  const now = Date.now();
+  if (!force && now - lastQueueNotifyAt < 500) return;
+  lastQueueNotifyAt = now;
+  const snapshot = transcriptionQueue.snapshot();
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send("queue:changed", snapshot);
+  }
+}
+
+/** Serial runner — whisper already saturates the machine, parallel items only thrash. */
+async function runQueueLoop(): Promise<void> {
+  if (queueRunning) return;
+  queueRunning = true;
+  notifyQueueChanged();
+
+  try {
+    for (;;) {
+      const next = transcriptionQueue.nextPending();
+      if (!next) break;
+
+      transcriptionQueue.markRunning(next.id);
+      notifyQueueChanged();
+
+      const controller = new AbortController();
+      queueItemAbort = controller;
+
+      try {
+        const appSettings = readAppSettings(userDataDir());
+        logInfo("queue:item start", { id: next.id, audioPath: next.audioPath });
+
+        const result = await runTranscribeJob({
+          ...(await transcribeJobSettings(appSettings)),
+          audioPath: next.audioPath,
+          language: next.language,
+          backend: getBackend(),
+          templateSection: next.templateSection,
+          signal: controller.signal,
+          onProgress: (progress) => {
+            transcriptionQueue.updateProgress(next.id, progress);
+            notifyQueueChanged(false);
+          },
+        });
+
+        transcriptionQueue.markDone(next.id, result.transcriptPath);
+        logInfo("queue:item done", {
+          id: next.id,
+          transcriptPath: result.transcriptPath,
+          attempts: result.attempts,
+        });
+      } catch (err) {
+        if (err instanceof TranscribeCancelledError) {
+          transcriptionQueue.markCancelled(next.id);
+          logInfo("queue:item cancelled", { id: next.id });
+          notifyQueueChanged();
+          break;
+        }
+        const message = err instanceof Error ? err.message : String(err);
+        transcriptionQueue.markError(next.id, message);
+        logError("queue:item failed", { id: next.id, error: message });
+      } finally {
+        queueItemAbort = null;
+        notifyQueueChanged();
+      }
+    }
+  } finally {
+    queueRunning = false;
+    notifyQueueChanged();
+    if (quitAfterJobCancel && !hasActiveWork()) {
+      quitAfterJobCancel = false;
+      app.quit();
+    }
   }
 }
 
@@ -714,54 +861,22 @@ app.whenReady().then(() => {
 
     "settings:set",
 
-    async (
-      _evt,
-      input: {
-        profileOverrideId?: string;
-        whisperThreadsMode?: WhisperThreadsMode;
-        whisperThreads?: number;
-        speakerDiarizationEnabled?: boolean;
-      }
-    ) => {
+    async (_evt, input: Partial<AppSettings>) => {
       const current = readAppSettings(userDataDir());
       const hw = await detectHardware();
 
-      const hasThreadsMode = input.whisperThreadsMode !== undefined;
-      const hasThreads = input.whisperThreads !== undefined;
-      const mode: WhisperThreadsMode = hasThreadsMode
-        ? input.whisperThreadsMode === "manual"
-          ? "manual"
-          : "auto"
-        : current.whisperThreadsMode === "manual"
-          ? "manual"
-          : "auto";
+      const merged = mergeAppSettings(current, input);
 
-      let whisperThreads =
-        hasThreads || hasThreadsMode
-          ? input.whisperThreads
-          : current.whisperThreads;
-      if (mode === "manual" && whisperThreads != null) {
-        whisperThreads = clampManualWhisperThreads(hw, whisperThreads);
+      const mode: WhisperThreadsMode =
+        merged.whisperThreadsMode === "manual" ? "manual" : "auto";
+      merged.whisperThreadsMode = mode;
+      if (mode === "manual" && merged.whisperThreads != null) {
+        merged.whisperThreads = clampManualWhisperThreads(hw, merged.whisperThreads);
+      } else if (mode === "auto") {
+        merged.whisperThreads = undefined;
       }
 
-      const profileOverrideId =
-        input.profileOverrideId !== undefined
-          ? input.profileOverrideId
-          : current.profileOverrideId;
-
-      const speakerDiarizationEnabled =
-        input.speakerDiarizationEnabled !== undefined
-          ? input.speakerDiarizationEnabled === true
-          : current.speakerDiarizationEnabled === true;
-
-      const merged = {
-        profileOverrideId,
-        whisperThreadsMode: mode,
-        whisperThreads: mode === "manual" ? whisperThreads : undefined,
-        speakerDiarizationEnabled,
-      };
-
-      logInfo("settings:set", merged);
+      logInfo("settings:set", { ...merged });
 
       writeAppSettings(userDataDir(), merged);
 
@@ -785,6 +900,15 @@ app.whenReady().then(() => {
 
 
   ipcMain.handle("app:about", async () => getAppAboutInfo(backendModeLabel()));
+
+  // Single source of truth for the choices rendered in the settings window.
+  ipcMain.handle("app:options", () => ({
+    decodeModes: WHISPER_DECODE_MODES,
+    audioNormalizations: AUDIO_NORMALIZATION_OPTIONS,
+    maxVocabularyChars: MAX_WHISPER_PROMPT_CHARS,
+    diarizationLanguages: SPEAKER_DIARIZATION_LANGUAGES,
+    diarizationModelId: SPEAKER_DIARIZATION_MODEL_ID,
+  }));
 
 
 
@@ -901,7 +1025,7 @@ app.whenReady().then(() => {
 
     async (_evt, profileOverridePreview?: string, speakerDiarizationPreview?: boolean) => {
 
-      const { profileId, packId, modelId, ffmpegPackId } = await artifactIdsForProfile(
+      const resolved = await artifactIdsForProfile(
 
         profileOverridePreview,
 
@@ -909,33 +1033,48 @@ app.whenReady().then(() => {
 
       );
 
+      const { profileId, acceleration, packId, packChain, packFallbackUsed, modelId, ffmpegPackId, vadModelId } =
+        resolved;
+
       const dataDir = userDataDir();
+
+      const packInstalled = isArtifactInstalled(dataDir, "pack", packId);
+      const modelInstalled = isArtifactInstalled(dataDir, "model", modelId);
+      const ffmpegInstalled = isArtifactInstalled(dataDir, "pack", ffmpegPackId);
+      // VAD is an optional accelerator, not a prerequisite — a missing model only
+      // means transcription runs without silence trimming.
+      const vadInstalled =
+        vadModelId == null ? true : isArtifactInstalled(dataDir, "model", vadModelId);
 
       return {
 
         profileId,
 
+        acceleration,
+
         packId,
+
+        packChain,
+
+        packFallbackUsed,
 
         modelId,
 
         ffmpegPackId,
 
-        packInstalled: isArtifactInstalled(dataDir, "pack", packId),
+        vadModelId,
 
-        modelInstalled: isArtifactInstalled(dataDir, "model", modelId),
+        packInstalled,
 
-        ffmpegInstalled: isArtifactInstalled(dataDir, "pack", ffmpegPackId),
+        modelInstalled,
+
+        ffmpegInstalled,
+
+        vadInstalled,
 
         backendMode: backendModeLabel(),
 
-        readyForWhisper:
-
-          isArtifactInstalled(dataDir, "pack", packId) &&
-
-          isArtifactInstalled(dataDir, "model", modelId) &&
-
-          isArtifactInstalled(dataDir, "pack", ffmpegPackId),
+        readyForWhisper: packInstalled && modelInstalled && ffmpegInstalled,
 
       };
 
@@ -1085,6 +1224,12 @@ app.whenReady().then(() => {
 
     ) => {
 
+      if (queueRunning) {
+        throw new Error(
+          "QUEUE_BUSY: Právě běží fronta přepisů. Počkejte na dokončení, nebo frontu zastavte."
+        );
+      }
+
       const appSettings = readAppSettings(userDataDir());
       const whisperOverride = whisperThreadsOverrideFromSettings(appSettings);
 
@@ -1095,6 +1240,9 @@ app.whenReady().then(() => {
         whisperThreadsMode: appSettings.whisperThreadsMode ?? "auto",
         whisperThreadsOverride: whisperOverride,
         speakerDiarizationEnabled: appSettings.speakerDiarizationEnabled === true,
+        vadEnabled: appSettings.vadEnabled !== false,
+        decodeMode: appSettings.decodeMode,
+        audioNormalization: appSettings.audioNormalization,
       });
 
       const backend = getBackend();
@@ -1105,23 +1253,13 @@ app.whenReady().then(() => {
 
         const result = await runTranscribeJob({
 
+          ...(await transcribeJobSettings(appSettings)),
+
           audioPath: input.audioPath,
 
           transcriptAnchorPath: input.transcriptAnchorPath,
 
           language: input.language,
-
-          profileOverrideId: profileOverrideFromUserSettings(),
-
-          whisperThreadsOverride: whisperOverride,
-
-          speakerDiarizationEnabled: appSettings.speakerDiarizationEnabled === true,
-
-          userDataDir: userDataDir(),
-
-          profilesDir: configPath("profiles"),
-
-          promptsDir: path.join(appRoot(), "prompts"),
 
           backend,
 
@@ -1140,6 +1278,12 @@ app.whenReady().then(() => {
           transcriptPath: result.transcriptPath,
 
           transcriptLength: result.transcript.length,
+
+          attempts: result.attempts,
+
+          audioPrepared: result.audioPrepared,
+
+          packFallbackUsed: result.packFallbackUsed,
 
         });
 
@@ -1175,6 +1319,175 @@ app.whenReady().then(() => {
 
 
 
+  ipcMain.handle("queue:list", () => transcriptionQueue.snapshot());
+
+  ipcMain.handle(
+    "queue:add",
+    (
+      _evt,
+      input: {
+        audioPaths: string[];
+        language: "cs" | "en";
+        templateSection?: string;
+      }
+    ) => {
+      const valid: string[] = [];
+      const rejected: { path: string; message: string }[] = [];
+      for (const audioPath of input.audioPaths) {
+        const validation = validateAudioInputSync(audioPath);
+        if (validation.ok) valid.push(audioPath);
+        else rejected.push({ path: audioPath, message: validation.message });
+      }
+
+      const added = transcriptionQueue.add(
+        valid.map((audioPath) => ({
+          audioPath,
+          language: input.language,
+          templateSection: input.templateSection,
+        }))
+      );
+
+      logInfo("queue:add", { added: added.length, rejected: rejected.length });
+      notifyQueueChanged();
+      return { added: added.length, rejected, snapshot: transcriptionQueue.snapshot() };
+    }
+  );
+
+  ipcMain.handle("queue:remove", (_evt, id: string) => {
+    if (transcriptionQueue.runningItemId() === id) {
+      queueItemAbort?.abort();
+    } else {
+      transcriptionQueue.remove(id);
+    }
+    notifyQueueChanged();
+    return transcriptionQueue.snapshot();
+  });
+
+  ipcMain.handle("queue:clearFinished", () => {
+    transcriptionQueue.clearFinished();
+    notifyQueueChanged();
+    return transcriptionQueue.snapshot();
+  });
+
+  ipcMain.handle("queue:start", async () => {
+    if (activeJobAbort) {
+      return { ok: false as const, error: "Právě běží jednotlivý přepis." };
+    }
+    void runQueueLoop();
+    return { ok: true as const };
+  });
+
+  ipcMain.handle("queue:stop", () => {
+    const cancelled = transcriptionQueue.cancelPending();
+    queueItemAbort?.abort();
+    notifyQueueChanged();
+    return { ok: true as const, cancelled };
+  });
+
+  ipcMain.handle("localSummary:getStatus", async () => {
+    const hw = await detectHardware();
+    const profile = matchProfile(
+      hw,
+      loadProfiles(configPath("profiles")),
+      profileOverrideFromUserSettings()
+    );
+    const dataDir = userDataDir();
+    const packChain = resolveLlamaPackChain(hw.os, profile.prefer.acceleration);
+    const installedPackId =
+      packChain.find((id) => isArtifactInstalled(dataDir, "pack", id)) ?? null;
+
+    return {
+      supported: isLocalSummarySupported(hw.ramGb),
+      ramGb: hw.ramGb,
+      enabled: readAppSettings(dataDir).localSummaryEnabled === true,
+      packChain,
+      packId: installedPackId ?? packChain[0]!,
+      modelId: LOCAL_SUMMARY_MODEL_ID,
+      packInstalled: installedPackId != null,
+      modelInstalled: isArtifactInstalled(dataDir, "model", LOCAL_SUMMARY_MODEL_ID),
+    };
+  });
+
+  ipcMain.handle(
+    "localSummary:run",
+    async (
+      _evt,
+      input: {
+        transcript: string;
+        language: "cs" | "en";
+        templateSection?: string;
+      }
+    ) => {
+      const hw = await detectHardware();
+      const profile = matchProfile(
+        hw,
+        loadProfiles(configPath("profiles")),
+        profileOverrideFromUserSettings()
+      );
+      const dataDir = userDataDir();
+      const packChain = resolveLlamaPackChain(hw.os, profile.prefer.acceleration);
+      const packId = packChain.find((id) => isArtifactInstalled(dataDir, "pack", id));
+      const packDir = packId ? getArtifactInstallPath(dataDir, "pack", packId) : null;
+      const modelDir = getArtifactInstallPath(dataDir, "model", LOCAL_SUMMARY_MODEL_ID);
+
+      if (!packDir || !modelDir) {
+        throw new Error(
+          "LLM_MODEL_MISSING: Lokální shrnutí není připravené — stáhněte nástroj a model v nastavení."
+        );
+      }
+
+      const binaryPath = findLlamaBinaryInPackDir(packDir, llamaBinaryNames(hw.os));
+      if (!binaryPath) {
+        throw new Error("LLM_BINARY_MISSING: V balíčku llama.cpp chybí spustitelný soubor.");
+      }
+
+      const modelEntry = getArtifactEntry(getRegistry(), LOCAL_SUMMARY_MODEL_ID, "model");
+      const modelPath = path.join(modelDir, modelEntry.asset);
+
+      const summarizer = new LlamaCppSummarizer({
+        binaryPath,
+        modelPath,
+        threads: resolveWhisperThreads({ hw, profile }),
+        gpuLayers: profile.prefer.acceleration === "cpu" ? 0 : 999,
+      });
+
+      const controller = new AbortController();
+      activeJobAbort = controller;
+      logInfo("localSummary:run start", { packId, transcriptLength: input.transcript.length });
+
+      try {
+        const result = await summarizer.summarize({
+          transcript: input.transcript,
+          language: input.language,
+          templateSection: input.templateSection,
+          signal: controller.signal,
+          onProgress: (progress) => {
+            sendJobProgress({
+              phase: progress.phase === "done" ? "done" : "transcribing",
+              percent: null,
+              elapsedMs: progress.elapsedMs,
+              etaMs: null,
+              message: progress.message,
+            });
+          },
+        });
+        logInfo("localSummary:run done", {
+          summaryLength: result.summary.length,
+          truncated: result.truncated,
+          elapsedMs: result.elapsedMs,
+        });
+        return result;
+      } catch (err) {
+        logError("localSummary:run failed", {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        throw err;
+      } finally {
+        finishActiveJob(controller);
+      }
+    }
+  );
+
   ipcMain.handle("dialog:openAudio", async () => {
 
     const result = await dialog.showOpenDialog({
@@ -1202,6 +1515,29 @@ app.whenReady().then(() => {
   });
 
 
+
+  ipcMain.handle("dialog:openAudioMulti", async () => {
+
+    const result = await dialog.showOpenDialog({
+
+      properties: ["openFile", "multiSelections"],
+
+      filters: [{ name: "Audio", extensions: [...SUPPORTED_AUDIO_EXTENSIONS] }],
+
+    });
+
+    if (result.canceled) return [];
+
+    const accepted = result.filePaths.filter((p) => validateAudioInputSync(p).ok);
+
+    logInfo("dialog:openAudioMulti", {
+      selected: result.filePaths.length,
+      accepted: accepted.length,
+    });
+
+    return accepted;
+
+  });
 
   ipcMain.handle("audio:validatePath", async (_evt, filePath: string) => {
 
@@ -1358,7 +1694,7 @@ app.whenReady().then(() => {
 
   app.on("before-quit", (event) => {
 
-    if (!activeJobAbort || quitAfterJobCancel) return;
+    if (!hasActiveWork() || quitAfterJobCancel) return;
 
     event.preventDefault();
 
@@ -1396,7 +1732,7 @@ app.whenReady().then(() => {
 
       quitAfterJobCancel = true;
 
-      activeJobAbort.abort();
+      cancelAllWork();
 
     }
 

@@ -8,11 +8,12 @@
   },
   "prefer": {
     "acceleration": "cuda",
-    "packId": "whisper-win-x64-cpu",
-    "modelId": "model-small",
+    "packId": "whisper-win-x64-cuda12",
+    "packFallbackIds": ["whisper-win-x64-cuda11", "whisper-win-x64-blas"],
+    "modelId": "model-medium",
     "languageDefault": "cs"
   },
   "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "cpu-only-16gb-plus",
-  "notes": "CUDA pack placeholder — uses CPU pack until CUDA runtime published"
+  "notes": "NVIDIA 8 GB VRAM — cuBLAS 12.4, degraduje na CUDA 11.8 → BLAS → CPU podle nainstalovaného packu"
 }

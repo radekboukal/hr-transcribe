@@ -43,6 +43,10 @@
       "properties": {
         "acceleration": { "enum": ["metal", "cuda", "vulkan", "cpu"] },
         "packId": { "type": "string" },
+        "packFallbackIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "modelId": { "type": "string" },
         "languageDefault": { "enum": ["cs", "en"] }
       }
@@ -55,6 +59,15 @@
         "extraArgs": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "decode": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "beamSize": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "bestOf": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "temperature": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
         }
       }
     },

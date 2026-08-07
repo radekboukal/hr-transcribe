@@ -1,0 +1,38 @@
+---
+description: Bump the application version and changelog with every user-visible change
+alwaysApply: true
+---
+
+# HR Transcribe — versioning
+
+The whole monorepo is versioned **as one product**. The leading version is
+`apps/desktop/package.json` (`version`) — Electron reads it via `app.getVersion()` (menu Soubor →
+O aplikaci), electron-builder stamps it into installers, and the `v*` release tag must match it.
+All workspace packages carry the **same** version, never their own release line.
+
+## Mandatory steps in every change set that touches behavior
+
+1. Bump `version` in `apps/desktop/package.json` (semver):
+   - **patch** — bugfix, docs-only fix of wrong behavior, CI/build fix
+   - **minor** — new feature, new setting, new profile/pack, changed UX
+   - **major** — breaking change of settings format, artifact registry contract or output layout
+2. Set the **same** version in every workspace package:
+   - `packages/core`, `packages/artifacts`, `packages/stt` (`version`)
+   - internal dependency pins on `@hr-transcribe/*` (exact, no range) in `apps/desktop/package.json`
+     and `packages/stt/package.json` — a stale pin breaks workspace linking
+3. Sync all of the above in `package-lock.json` — the `apps/desktop`, `packages/core`,
+   `packages/artifacts` and `packages/stt` workspace blocks (`version` + their `@hr-transcribe/*`
+   dependency specs). Edit the entries; do not run `npm install` just for a version bump.
+4. Add the entry to `docs/changelog.md` under a heading `## <version> — <YYYY-MM-DD>`, in Czech,
+   in the style of existing entries. Keep an empty `## Unreleased` heading on top for work in progress.
+5. Never leave a released version sitting under `## Unreleased` — when the user names a version,
+   rename the `Unreleased` block to that version and open a new empty `Unreleased`.
+
+Verification: `grep -rn '"version"' package.json apps/*/package.json packages/*/package.json` must
+show one single version, and `grep -rn '@hr-transcribe/' --include=package.json .` must pin that same
+version everywhere.
+
+Skip the bump only for pure internal refactors with no user-visible effect, or when the user
+explicitly waives it. When in doubt, bump the patch version.
+
+Current version: **1.1.0**.

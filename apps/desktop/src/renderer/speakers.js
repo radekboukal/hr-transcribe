@@ -16,6 +16,10 @@ async function init() {
   if (diarizeCheckbox) {
     diarizeCheckbox.checked = settings.speakerDiarizationEnabled === true;
   }
+
+  const options = await window.hrTranscribe.getOptions();
+  const modelEl = document.getElementById("diarization-model-id");
+  if (modelEl) modelEl.textContent = options.diarizationModelId;
 }
 
 document.getElementById("btn-save")?.addEventListener("click", async () => {

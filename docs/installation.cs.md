@@ -47,12 +47,13 @@ chmod +x ~/Downloads/mac-unsigned-install.sh   # cesta podle staženého souboru
 ~/Downloads/mac-unsigned-install.sh
 ```
 
-Nebo ručně (stejný efekt) — **oba příkazy**, nejen první:
+Ručně to **nedělejte přes `codesign --deep --sign -`**: takový podpis je sice platný, ale zahodí entitlements a aplikace pak po spuštění do půl sekundy spadne (`EXC_BREAKPOINT` / `SIGTRAP` v `ElectronMain`) — V8 bez `com.apple.security.cs.allow-jit` nedostane od jádra paměť pro JIT. Skript `mac-unsigned-install.sh` podepisuje s entitlements a ve správném pořadí (vnořený kód od nejhlubšího, pak celý bundle), proto použijte jeho.
+
+Kontrola, že je bundle v pořádku:
 
 ```bash
-xattr -cr "/Applications/HR Přepisovač.app"
-codesign --force --deep --sign - "/Applications/HR Přepisovač.app"
-codesign --verify --strict --verbose=2 "/Applications/HR Přepisovač.app"   # kontrola
+codesign --verify --deep --strict --verbose=2 "/Applications/HR Přepisovač.app"
+codesign --display --entitlements :- "/Applications/HR Přepisovač.app" | grep allow-jit
 ```
 
 `codesign` je součástí Xcode Command Line Tools; pokud chybí: `xcode-select --install`.

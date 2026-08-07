@@ -51,6 +51,68 @@
       </section>
 
       <section class="panel">
+        <h2>Kvalita a rychlost přepisu</h2>
+
+        <label class="field-compact thread-mode-option">
+          <input type="checkbox" id="vad-enabled" />
+          <span
+            >Ořezávat ticho před přepisem (VAD) — <span class="muted">u pohovorů obvykle
+            zkrátí přepis o 30–50 % a potlačí vymyšlené věty v tichu</span></span
+          >
+        </label>
+
+        <label class="field-compact">
+          <span class="field-label">Náročnost dekódování</span>
+          <select id="decode-mode"></select>
+        </label>
+        <p id="decode-mode-hint" class="muted small"></p>
+
+        <label class="field-compact thread-mode-option">
+          <input type="checkbox" id="retry-weak" />
+          <span
+            >Zopakovat přepis, když výsledek vypadá poškozeně
+            <span class="muted">(prázdný text nebo dokola stejná věta)</span></span
+          >
+        </label>
+
+        <label class="field-compact">
+          <span class="field-label">Úprava hlasitosti při přípravě zvuku</span>
+          <select id="audio-normalization"></select>
+        </label>
+        <p id="audio-normalization-hint" class="muted small"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Slovník vlastních jmen</h2>
+        <p class="muted small">
+          Jména uchazečů, názvy pozic, produktů a interní zkratky. Předá se whisperu jako
+          nápověda (<code>--prompt</code>) — nejvíc pomáhá právě u vlastních jmen. Oddělujte
+          čárkou nebo novým řádkem, max. <span id="vocabulary-max">600</span> znaků.
+        </p>
+        <textarea id="whisper-vocabulary" rows="4" placeholder="Nováková, Kubernetes, uuAiChat, náborář"></textarea>
+        <p id="vocabulary-count" class="muted small"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Lokální shrnutí přepisu</h2>
+        <p class="muted small">
+          Shrnutí vytvoří jazykový model přímo v počítači (llama.cpp), takže přepis
+          neopouští zařízení. Alternativa k vložení přepisu do uuAiChat.
+        </p>
+        <dl id="local-summary-info" class="kv-list muted small"></dl>
+        <label class="field-compact thread-mode-option">
+          <input type="checkbox" id="local-summary-enabled" />
+          <span>Nabízet lokální shrnutí po dokončení přepisu</span>
+        </label>
+        <div class="disclosure-actions">
+          <button type="button" id="btn-download-llm" class="btn btn-ghost btn-sm">
+            Stáhnout nástroj a model (~5 GB)
+          </button>
+        </div>
+        <p id="local-summary-status" class="feedback" role="status"></p>
+      </section>
+
+      <section class="panel">
         <h2>Úložiště stažených souborů</h2>
         <p class="muted small">
           Tlačítko „Stáhnout potřebné soubory“ uloží whisper.cpp (přepisovací nástroj), jazykový

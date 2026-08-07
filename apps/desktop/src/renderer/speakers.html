@@ -13,14 +13,20 @@
       <p class="muted small">
         Při zapnutí použije whisper.cpp tinydiarize (<code>-tdrz</code>) a v přepisu označí úseky jako
         <strong>Speaker 1</strong>, <strong>Speaker 2</strong> atd. Počet mluvčích se odvodí z nahrávky.
-        Vyžaduje stažení modelu <code>model-small-en-tdrz</code> (experimentální; u češtiny může být kvalita
-        přepisu nižší než u standardního modelu profilu).
       </p>
 
       <section class="panel">
+        <p class="feedback warning">
+          <strong>Jen pro anglické nahrávky.</strong> Zapnutí nahradí model zvoleného profilu
+          modelem <code id="diarization-model-id">model-small-en-tdrz</code>, který obsahuje
+          váhy <code>small.en</code> a umí pouze anglicky. Českou řeč přepíše, jako by byla
+          anglická — výsledek je výrazně horší než bez rozpoznávání mluvčích. Pro české pohovory
+          nechte volbu vypnutou.
+        </p>
+
         <label class="field-compact thread-mode-option">
           <input type="checkbox" id="speaker-diarization-enabled" />
-          <span>Přepisovat s rozpoznáním mluvčích (tinydiarize)</span>
+          <span>Přepisovat s rozpoznáním mluvčích (tinydiarize, jen angličtina)</span>
         </label>
         <p id="speakers-status" class="feedback" role="status"></p>
       </section>

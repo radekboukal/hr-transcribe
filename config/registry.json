@@ -7,7 +7,11 @@
     "whisperCppRepo": "https://github.com/ggml-org/whisper.cpp",
     "modelsRepo": "https://huggingface.co/ggerganov/whisper.cpp",
     "ffmpegBtbNRepo": "https://github.com/BtbN/FFmpeg-Builds",
-    "ffmpegBtbNRelease": "latest"
+    "ffmpegBtbNRelease": "latest",
+    "llamaCpp": "b10299",
+    "llamaCppRepo": "https://github.com/ggml-org/llama.cpp",
+    "vadModel": "silero-v5.1.2",
+    "vadModelRepo": "https://huggingface.co/ggml-org/whisper-vad"
   },
   "packs": {
     "whisper-darwin-arm64-metal": {
@@ -35,6 +39,41 @@
         "mirrorHint": "Stáhněte whisper-bin-x64.zip a nahrajte pod názvem whisper-win-x64-cpu.zip (obsah beze změny)."
       }
     },
+    "whisper-win-x64-blas": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-win-x64-blas.zip",
+      "sha256": "3c319eab3e87f85883e1ff3d14426c0a1986c661c5eb5985e8af431ed9c4f71f",
+      "upstream": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-blas-bin-x64.zip",
+        "mirrorHint": "Oficiální OpenBLAS build (20 MB) — rychlejší CPU přepis než základní pack. Nahrajte pod názvem whisper-win-x64-blas.zip."
+      }
+    },
+    "whisper-win-x64-cuda12": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-win-x64-cuda12.zip",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-cublas-12.4.0-bin-x64.zip",
+        "mirrorHint": "Oficiální cuBLAS 12.4 build (647 MB) — vyžaduje NVIDIA ovladač s CUDA 12.x. Po nahrání na mirror doplňte sha256."
+      }
+    },
+    "whisper-win-x64-cuda11": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-win-x64-cuda11.zip",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-cublas-11.8.0-bin-x64.zip",
+        "mirrorHint": "Oficiální cuBLAS 11.8 build (266 MB) pro starší NVIDIA ovladače. Po nahrání na mirror doplňte sha256."
+      }
+    },
+    "whisper-win-x64-vulkan": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-win-x64-vulkan.zip",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "note": "Upstream whisper.cpp Vulkan build pro Windows nepublikuje — sestavte dle scripts/build-whisper-pack.md (GGML_VULKAN=ON) a nahrajte na mirror. Do té doby profily degradují na BLAS/CPU pack."
+      }
+    },
     "whisper-linux-x64-cpu": {
       "releaseTag": "runtime-v1",
       "asset": "whisper-linux-x64-cpu.tar.gz",
@@ -42,6 +81,57 @@
       "upstream": {
         "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-ubuntu-x64.tar.gz",
         "mirrorHint": "Přejmenujte na whisper-linux-x64-cpu.tar.gz (obsah beze změny)."
+      }
+    },
+    "whisper-linux-x64-cuda12": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-linux-x64-cuda12.tar.gz",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "note": "Upstream whisper.cpp nepublikuje CUDA build pro Linux — sestavte dle scripts/build-whisper-pack.md (GGML_CUDA=ON). Do té doby profily degradují na CPU pack."
+      }
+    },
+    "whisper-linux-x64-vulkan": {
+      "releaseTag": "runtime-v1",
+      "asset": "whisper-linux-x64-vulkan.tar.gz",
+      "sha256": "REPLACE_AFTER_BUILD",
+      "upstream": {
+        "note": "Sestavte s GGML_VULKAN=ON dle scripts/build-whisper-pack.md. Do té doby profily degradují na CPU pack."
+      }
+    },
+    "llama-win-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "llama-win-x64-cpu.zip",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10299/llama-b10299-bin-win-cpu-x64.zip",
+        "mirrorHint": "Obsahuje llama-cli.exe a CPU backend. Lze importovat beze změny."
+      }
+    },
+    "llama-win-x64-cuda12": {
+      "releaseTag": "runtime-v1",
+      "asset": "llama-win-x64-cuda12.zip",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "note": "llama.cpp publikuje CUDA backend odděleně od llama-cli. Pack sestavte rozbalením llama-b10299-bin-win-cpu-x64.zip a llama-b10299-bin-win-cuda-12.4-x64.zip do jedné složky a zabalením do llama-win-x64-cuda12.zip."
+      }
+    },
+    "llama-darwin-arm64-metal": {
+      "releaseTag": "runtime-v1",
+      "asset": "llama-darwin-arm64-metal.tar.gz",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10299/llama-b10299-bin-macos-arm64.tar.gz",
+        "mirrorHint": "Metal je v macOS buildu zapnutý ve výchozím stavu. Přejmenujte na llama-darwin-arm64-metal.tar.gz."
+      }
+    },
+    "llama-linux-x64-cpu": {
+      "releaseTag": "runtime-v1",
+      "asset": "llama-linux-x64-cpu.tar.gz",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10299/llama-b10299-bin-ubuntu-x64.tar.gz",
+        "mirrorHint": "Přejmenujte na llama-linux-x64-cpu.tar.gz (obsah beze změny)."
       }
     },
     "ffmpeg-win-x64-cpu": {
@@ -104,6 +194,24 @@
       "upstream": {
         "url": "https://huggingface.co/akashmjn/tinydiarize-whisper.cpp/resolve/main/ggml-small.en-tdrz.bin",
         "note": "Tinydiarize model pro whisper.cpp -tdrz; vyžadován při rozpoznávání mluvčích v nastavení."
+      }
+    },
+    "model-vad-silero-v5": {
+      "releaseTag": "models-v1",
+      "asset": "ggml-silero-v5.1.2.bin",
+      "sha256": "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf",
+      "upstream": {
+        "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin",
+        "note": "Silero VAD v5.1.2 (0,9 MB) pro whisper.cpp --vad. Ořeže ticho před přepisem."
+      }
+    },
+    "model-llm-summary-cs": {
+      "releaseTag": "models-v1",
+      "asset": "qwen2.5-7b-instruct-q4_k_m.gguf",
+      "sha256": "REPLACE_AFTER_MIRROR",
+      "upstream": {
+        "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q4_k_m.gguf",
+        "note": "Model pro plně lokální shrnutí přepisu (4,7 GB). Volitelný — stahuje se jen při zapnutí lokálního shrnutí."
       }
     }
   }

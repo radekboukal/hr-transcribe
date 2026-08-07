@@ -7,11 +7,12 @@
   },
   "prefer": {
     "acceleration": "cpu",
-    "packId": "whisper-darwin-arm64-cpu",
+    "packId": "whisper-win-x64-blas",
+    "packFallbackIds": [],
     "modelId": "model-medium",
     "languageDefault": "cs"
   },
   "whisper": { "threads": null, "extraArgs": [] },
   "fallbackProfileId": "cpu-only-low-mem",
-  "notes": "CPU-only systems with sufficient RAM"
+  "notes": "CPU-only s dostatkem RAM — na Windows OpenBLAS pack, jinde CPU pack podle OS"
 }

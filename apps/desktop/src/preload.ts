@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld("hrTranscribe", {
   ensureArtifact: (kind: "pack" | "model", id: string) =>
     ipcRenderer.invoke("artifacts:ensure", { kind, id }),
   openAudio: () => ipcRenderer.invoke("dialog:openAudio"),
+  openAudioMulti: () => ipcRenderer.invoke("dialog:openAudioMulti") as Promise<string[]>,
   validateAudioPath: (filePath: string) =>
     ipcRenderer.invoke("audio:validatePath", filePath) as Promise<AudioInputValidationResult>,
   getSupportedAudioFormats: () =>
@@ -40,17 +41,51 @@ contextBridge.exposeInMainWorld("hrTranscribe", {
   openPath: (filePath: string) =>
     ipcRenderer.invoke("shell:openPath", filePath) as Promise<{ ok: boolean; error?: string }>,
   getSettings: () => ipcRenderer.invoke("settings:get"),
-  setSettings: (input: {
-    profileOverrideId?: string;
-    whisperThreadsMode?: "auto" | "manual";
-    whisperThreads?: number;
-    speakerDiarizationEnabled?: boolean;
-  }) => ipcRenderer.invoke("settings:set", input),
+  setSettings: (input: Partial<AppSettingsDto>) =>
+    ipcRenderer.invoke("settings:set", input),
+  listQueue: () => ipcRenderer.invoke("queue:list") as Promise<QueueSnapshotDto>,
+  addToQueue: (input: {
+    audioPaths: string[];
+    language: "cs" | "en";
+    templateSection?: string;
+  }) =>
+    ipcRenderer.invoke("queue:add", input) as Promise<{
+      added: number;
+      rejected: { path: string; message: string }[];
+      snapshot: QueueSnapshotDto;
+    }>,
+  removeFromQueue: (id: string) =>
+    ipcRenderer.invoke("queue:remove", id) as Promise<QueueSnapshotDto>,
+  clearFinishedQueue: () =>
+    ipcRenderer.invoke("queue:clearFinished") as Promise<QueueSnapshotDto>,
+  startQueue: () =>
+    ipcRenderer.invoke("queue:start") as Promise<{ ok: boolean; error?: string }>,
+  stopQueue: () =>
+    ipcRenderer.invoke("queue:stop") as Promise<{ ok: boolean; cancelled: number }>,
+  getLocalSummaryStatus: () =>
+    ipcRenderer.invoke("localSummary:getStatus") as Promise<LocalSummaryStatus>,
+  runLocalSummary: (input: {
+    transcript: string;
+    language: "cs" | "en";
+    templateSection?: string;
+  }) =>
+    ipcRenderer.invoke("localSummary:run", input) as Promise<{
+      summary: string;
+      truncated: boolean;
+      elapsedMs: number;
+    }>,
+  onQueueChanged: (callback: (snapshot: QueueSnapshotDto) => void) => {
+    const handler = (_evt: Electron.IpcRendererEvent, snapshot: QueueSnapshotDto) =>
+      callback(snapshot);
+    ipcRenderer.on("queue:changed", handler);
+    return () => ipcRenderer.removeListener("queue:changed", handler);
+  },
   getStorageInfo: (profileOverrideId?: string, speakerDiarizationEnabled?: boolean) =>
     ipcRenderer.invoke("storage:getInfo", profileOverrideId, speakerDiarizationEnabled),
   getLogContent: () => ipcRenderer.invoke("log:getContent"),
   openLogFolder: () => ipcRenderer.invoke("log:openFolder"),
   getAboutInfo: () => ipcRenderer.invoke("app:about"),
+  getOptions: () => ipcRenderer.invoke("app:options") as Promise<AppOptions>,
   onJobProgress: (callback: (progress: JobProgress) => void) => {
     const handler = (_evt: Electron.IpcRendererEvent, progress: JobProgress) =>
       callback(progress);
@@ -70,22 +105,83 @@ export type AudioInputValidationResult =
 
 export type ReadinessInfo = {
   profileId: string;
+  acceleration: string;
   packId: string;
+  packChain: string[];
+  packFallbackUsed: boolean;
   modelId: string;
   ffmpegPackId: string;
+  vadModelId: string | null;
   packInstalled: boolean;
   modelInstalled: boolean;
   ffmpegInstalled: boolean;
+  vadInstalled: boolean;
   backendMode: "whisper" | "mock";
   readyForWhisper: boolean;
 };
 
 export type JobProgress = {
-  phase: "starting" | "transcribing" | "done" | "error";
+  phase: "starting" | "preparing" | "transcribing" | "retrying" | "done" | "error";
   percent: number | null;
   elapsedMs: number;
   etaMs: number | null;
   message: string;
+};
+
+export type AppSettingsDto = {
+  profileOverrideId?: string;
+  whisperThreadsMode?: "auto" | "manual";
+  whisperThreads?: number;
+  speakerDiarizationEnabled?: boolean;
+  vadEnabled?: boolean;
+  decodeMode?: "smart" | "quality" | "balanced" | "fast";
+  whisperVocabulary?: string;
+  audioNormalization?: "off" | "loudnorm" | "speechnorm";
+  retryOnWeakTranscript?: boolean;
+  localSummaryEnabled?: boolean;
+};
+
+export type QueueItemDto = {
+  id: string;
+  audioPath: string;
+  fileName: string;
+  language: "cs" | "en";
+  templateSection?: string;
+  status: "pending" | "running" | "done" | "error" | "cancelled";
+  progress: JobProgress | null;
+  transcriptPath?: string;
+  error?: string;
+  addedAt: number;
+  startedAt?: number;
+  finishedAt?: number;
+};
+
+export type QueueSnapshotDto = {
+  items: QueueItemDto[];
+  running: boolean;
+  pendingCount: number;
+  doneCount: number;
+  errorCount: number;
+};
+
+export type AppOptions = {
+  decodeModes: { id: string; label: string; description: string }[];
+  audioNormalizations: { id: string; label: string; description: string }[];
+  maxVocabularyChars: number;
+  /** Languages the tinydiarize model actually supports. */
+  diarizationLanguages: string[];
+  diarizationModelId: string;
+};
+
+export type LocalSummaryStatus = {
+  supported: boolean;
+  ramGb: number;
+  enabled: boolean;
+  packChain: string[];
+  packId: string;
+  modelId: string;
+  packInstalled: boolean;
+  modelInstalled: boolean;
 };
 
 export type AppAboutInfo = {
@@ -147,6 +243,7 @@ export type HrTranscribeApi = {
   ) => Promise<ReadinessInfo>;
   ensureArtifact: (kind: "pack" | "model", id: string) => Promise<{ ok: boolean }>;
   openAudio: () => Promise<string | null>;
+  openAudioMulti: () => Promise<string[]>;
   validateAudioPath: (filePath: string) => Promise<AudioInputValidationResult>;
   getSupportedAudioFormats: () => Promise<{ extensions: string[]; label: string }>;
   offerTranscode: (detail: string) => Promise<boolean>;
@@ -163,23 +260,29 @@ export type HrTranscribeApi = {
   copyToClipboard: (text: string) => Promise<boolean>;
   showInFolder: (filePath: string) => Promise<{ ok: boolean; error?: string }>;
   openPath: (filePath: string) => Promise<{ ok: boolean; error?: string }>;
-  getSettings: () => Promise<{
-    profileOverrideId?: string;
-    whisperThreadsMode?: "auto" | "manual";
-    whisperThreads?: number;
-    speakerDiarizationEnabled?: boolean;
-  }>;
-  setSettings: (input: {
-    profileOverrideId?: string;
-    whisperThreadsMode?: "auto" | "manual";
-    whisperThreads?: number;
-    speakerDiarizationEnabled?: boolean;
+  getSettings: () => Promise<AppSettingsDto>;
+  setSettings: (input: Partial<AppSettingsDto>) => Promise<AppSettingsDto>;
+  listQueue: () => Promise<QueueSnapshotDto>;
+  addToQueue: (input: {
+    audioPaths: string[];
+    language: "cs" | "en";
+    templateSection?: string;
   }) => Promise<{
-    profileOverrideId?: string;
-    whisperThreadsMode?: "auto" | "manual";
-    whisperThreads?: number;
-    speakerDiarizationEnabled?: boolean;
+    added: number;
+    rejected: { path: string; message: string }[];
+    snapshot: QueueSnapshotDto;
   }>;
+  removeFromQueue: (id: string) => Promise<QueueSnapshotDto>;
+  clearFinishedQueue: () => Promise<QueueSnapshotDto>;
+  startQueue: () => Promise<{ ok: boolean; error?: string }>;
+  stopQueue: () => Promise<{ ok: boolean; cancelled: number }>;
+  getLocalSummaryStatus: () => Promise<LocalSummaryStatus>;
+  runLocalSummary: (input: {
+    transcript: string;
+    language: "cs" | "en";
+    templateSection?: string;
+  }) => Promise<{ summary: string; truncated: boolean; elapsedMs: number }>;
+  onQueueChanged: (callback: (snapshot: QueueSnapshotDto) => void) => () => void;
   getStorageInfo: (
     profileOverrideId?: string,
     speakerDiarizationEnabled?: boolean
@@ -187,6 +290,7 @@ export type HrTranscribeApi = {
   getLogContent: () => Promise<{ path: string; content: string }>;
   openLogFolder: () => Promise<boolean>;
   getAboutInfo: () => Promise<AppAboutInfo>;
+  getOptions: () => Promise<AppOptions>;
   onJobProgress: (callback: (progress: JobProgress) => void) => () => void;
   onSettingsChanged: (callback: () => void) => () => void;
 };

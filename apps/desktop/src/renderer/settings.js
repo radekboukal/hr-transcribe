@@ -19,6 +19,81 @@ let latestHwInfo = null;
 /** @type {boolean} */
 let savedSpeakerDiarizationEnabled = false;
 
+/** @type {{ decodeModes: object[]; audioNormalizations: object[]; maxVocabularyChars: number } | null} */
+let appOptions = null;
+
+function fillSelect(selectId, options, selectedId) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  select.innerHTML = "";
+  for (const option of options) {
+    const el = document.createElement("option");
+    el.value = option.id;
+    el.textContent = option.label;
+    el.title = option.description;
+    select.appendChild(el);
+  }
+  select.value = selectedId ?? options[0]?.id ?? "";
+}
+
+function updateOptionHint(selectId, hintId, options) {
+  const select = document.getElementById(selectId);
+  const hint = document.getElementById(hintId);
+  if (!select || !hint) return;
+  const found = options.find((option) => option.id === select.value);
+  hint.textContent = found?.description ?? "";
+}
+
+function updateVocabularyCount() {
+  const input = document.getElementById("whisper-vocabulary");
+  const label = document.getElementById("vocabulary-count");
+  if (!input || !label) return;
+  const max = appOptions?.maxVocabularyChars ?? 600;
+  const used = input.value.length;
+  label.textContent = `${used} / ${max} znaků`;
+  label.className = used > max ? "small error" : "muted small";
+}
+
+function setLocalSummaryStatus(text, kind = "") {
+  const el = document.getElementById("local-summary-status");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "feedback" + (kind ? ` ${kind}` : "");
+}
+
+async function refreshLocalSummary() {
+  if (!window.hrTranscribe?.getLocalSummaryStatus) return;
+  const status = await window.hrTranscribe.getLocalSummaryStatus();
+  fillDl(document.getElementById("local-summary-info"), [
+    ["Balíček llama.cpp", status.packId],
+    ["Model", status.modelId],
+    ["Nástroj stažen", status.packInstalled ? "ano" : "ne"],
+    ["Model stažen", status.modelInstalled ? "ano" : "ne"],
+    ["RAM počítače", `${status.ramGb} GB`],
+  ]);
+
+  const checkbox = document.getElementById("local-summary-enabled");
+  const button = document.getElementById("btn-download-llm");
+  const ready = status.packInstalled && status.modelInstalled;
+
+  if (checkbox) {
+    checkbox.checked = status.enabled;
+    checkbox.disabled = !status.supported;
+  }
+  if (button) {
+    button.disabled = ready;
+    button.textContent = ready ? "Vše staženo" : "Stáhnout nástroj a model (~5 GB)";
+  }
+
+  if (!status.supported) {
+    setLocalSummaryStatus(
+      `Lokální shrnutí potřebuje aspoň 16 GB RAM, počítač má ${status.ramGb} GB. Použijte uuAiChat.`,
+      "warning"
+    );
+  }
+  return status;
+}
+
 function profileOverrideFromSelect() {
   const v = document.getElementById("profile-override")?.value;
   return v || undefined;
@@ -117,13 +192,28 @@ async function refreshArtifactPreview() {
     mode === "manual"
       ? `${previewEffectiveThreads()} (vlastní)`
       : `${previewEffectiveThreads()} (automaticky)`;
+  const packLabel = r.packFallbackUsed
+    ? `${r.packId} (náhrada za ${r.packChain[0]})`
+    : r.packId;
   fillDl(dl, [
     ["Aktivní profil", r.profileId],
-    ["Přepisovací nástroj", r.packId],
+    ["Akcelerace profilu", accelerationLabel(r.acceleration)],
+    ["Přepisovací nástroj", packLabel],
+    ["Pořadí balíčků", r.packChain.join(" → ")],
     ["Model", r.modelId],
     [
       "Rozpoznávání mluvčích",
-      savedSpeakerDiarizationEnabled ? "zapnuto (tinydiarize)" : "vypnuto",
+      savedSpeakerDiarizationEnabled
+        ? "zapnuto (tinydiarize — přepis jen anglicky)"
+        : "vypnuto",
+    ],
+    [
+      "Ořez ticha (VAD)",
+      r.vadModelId
+        ? r.vadInstalled
+          ? `zapnuto (${r.vadModelId})`
+          : `zapnuto — model se stáhne při prvním přepisu`
+        : "vypnuto",
     ],
     ["Převod audio (ffmpeg pack)", r.ffmpegPackId],
     ["CPU vlákna při přepisu", threadsLabel],
@@ -144,6 +234,41 @@ async function init() {
   const profiles = await window.hrTranscribe.listProfiles();
   const settings = await window.hrTranscribe.getSettings();
   savedSpeakerDiarizationEnabled = settings.speakerDiarizationEnabled === true;
+  appOptions = await window.hrTranscribe.getOptions();
+
+  const vadCheckbox = document.getElementById("vad-enabled");
+  if (vadCheckbox) vadCheckbox.checked = settings.vadEnabled !== false;
+
+  const retryCheckbox = document.getElementById("retry-weak");
+  if (retryCheckbox) retryCheckbox.checked = settings.retryOnWeakTranscript !== false;
+
+  fillSelect("decode-mode", appOptions.decodeModes, settings.decodeMode);
+  updateOptionHint("decode-mode", "decode-mode-hint", appOptions.decodeModes);
+  document.getElementById("decode-mode")?.addEventListener("change", () => {
+    updateOptionHint("decode-mode", "decode-mode-hint", appOptions.decodeModes);
+  });
+
+  fillSelect("audio-normalization", appOptions.audioNormalizations, settings.audioNormalization);
+  updateOptionHint("audio-normalization", "audio-normalization-hint", appOptions.audioNormalizations);
+  document.getElementById("audio-normalization")?.addEventListener("change", () => {
+    updateOptionHint(
+      "audio-normalization",
+      "audio-normalization-hint",
+      appOptions.audioNormalizations
+    );
+  });
+
+  const vocabularyInput = document.getElementById("whisper-vocabulary");
+  if (vocabularyInput) {
+    vocabularyInput.value = settings.whisperVocabulary ?? "";
+    vocabularyInput.maxLength = appOptions.maxVocabularyChars;
+    vocabularyInput.addEventListener("input", updateVocabularyCount);
+  }
+  const vocabularyMax = document.getElementById("vocabulary-max");
+  if (vocabularyMax) vocabularyMax.textContent = String(appOptions.maxVocabularyChars);
+  updateVocabularyCount();
+
+  await refreshLocalSummary();
 
   const detected = document.getElementById("detected-profile");
   if (detected && hw?.profileId) {
@@ -224,12 +349,41 @@ document.getElementById("btn-save")?.addEventListener("click", async () => {
       profileOverrideId: profileOverrideFromSelect() ?? "",
       whisperThreadsMode: mode,
       whisperThreads: mode === "manual" ? manualVal : undefined,
+      vadEnabled: document.getElementById("vad-enabled")?.checked === true,
+      retryOnWeakTranscript: document.getElementById("retry-weak")?.checked === true,
+      decodeMode: document.getElementById("decode-mode")?.value,
+      audioNormalization: document.getElementById("audio-normalization")?.value,
+      whisperVocabulary: document.getElementById("whisper-vocabulary")?.value ?? "",
+      localSummaryEnabled:
+        document.getElementById("local-summary-enabled")?.checked === true,
     });
     setStatus("Uloženo.", "success");
     await refreshThreadSection();
     await refreshStoragePaths();
+    await refreshLocalSummary();
   } catch (err) {
     setStatus(err instanceof Error ? err.message : String(err), "error");
+  }
+});
+
+document.getElementById("btn-download-llm")?.addEventListener("click", async () => {
+  const button = document.getElementById("btn-download-llm");
+  if (button) button.disabled = true;
+  try {
+    const status = await window.hrTranscribe.getLocalSummaryStatus();
+    if (!status.packInstalled) {
+      setLocalSummaryStatus("Stahuji llama.cpp… (1/2)");
+      await window.hrTranscribe.ensureArtifact("pack", status.packId);
+    }
+    if (!status.modelInstalled) {
+      setLocalSummaryStatus("Stahuji jazykový model, může to trvat i desítky minut… (2/2)");
+      await window.hrTranscribe.ensureArtifact("model", status.modelId);
+    }
+    setLocalSummaryStatus("Hotovo — lokální shrnutí je připravené.", "success");
+  } catch (err) {
+    setLocalSummaryStatus(err instanceof Error ? err.message : String(err), "error");
+  } finally {
+    await refreshLocalSummary();
   }
 });
 
