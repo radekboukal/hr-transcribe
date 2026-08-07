@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.1.1 — 2026-08-07
+
+- CI/release: `npm ci` na runneru padal na `E401 Unable to authenticate, need: BASIC realm="Sonatype Nexus Repository Manager"`. Lokální `npm install` za firemní proxy zapsal do `package-lock.json` 269 `resolved` URL směřujících na interní Nexus (`repo.plus4u.net`); `npm ci` stahuje tarbally přesně z těchto adres a `npm_config_registry` je nepřepíše. Nový krok `Normalize lockfile registry` spustí `scripts/normalize-lock-registry.mjs`, který před instalací přepíše hostname na `registry.npmjs.org` — všechny balíčky jsou veřejné a `integrity` hashe zůstávají v platnosti.
+
+## 2.1.0 — 2026-08-07
+
+- **Bezpečnost: Electron 33.4.11 → 43.3.0.** Linie 33 je EOL a už opravy nedostane; hlášené zranitelnosti (mimo jiné CVE-2026-34774, CVE-2026-34771, CVE-2026-34775, CVE-2026-34779, CVE-2026-70601, CVE-2026-70598) jsou opravené až v 38.8.6 / 39.8.x. Protože i linie 38 a 39 jsou EOL, aplikace jde rovnou na nejnovější podporovanou 43.3.0 — čistou vůči všem známým advisories. Použité API (`app`, `BrowserWindow`, `clipboard`, `dialog`, `ipcMain`, `Menu`, `shell`) se nemění, whisper.cpp i llama.cpp běží dál jako samostatné procesy, takže se nic nepřekládá proti nové ABI.
+- **macOS 12 (Monterey) je nově minimum** — Chromium v Electronu 43 už macOS 11 nepodporuje.
+- Balení: `electron-builder` 25.1.8 → 26.15.7 (starší verze Electron 43 nezabalí).
+
+## 2.0.1 — 2026-08-07
+
+- CI/release: skripty `dist`, `dist:host`, `dist:win` a `dist:mac` volají electron-builder s `--publish never`. Na tagu `v*` si electron-builder jinak sám usoudil, že má publikovat („artifacts will be published, reason=tag is defined“), a spadl na `GitHub Personal Access Token is not set` — přestože instalátory už byly hotové. Release vytváří samostatný job přes `softprops/action-gh-release`, electron-builder do publikace zasahovat nemá.
+
 ## 2.0.0 — 2026-08-07
 
 - **Přejmenování z „HR Přepisovač“ na „Přepisovač“.** Aplikace už není vázaná na HR — slouží k přepisu libovolných nahrávek do textu s možností shrnutí. Přejmenováno napříč repem: npm scope `@hr-transcribe/*` → `@prepisovac/*`, appId `com.unicorn.hr-transcribe` → `com.radekboukal.prepisovac`, preload bridge `window.hrTranscribe` → `window.prepisovac`, proměnná prostředí `HR_TRANSCRIBE_USE_WHISPER` → `PREPISOVAC_USE_WHISPER`, log `hr-transcribe.log` → `prepisovac.log`, GitHub projekt `radekboukal/prepisovac`.

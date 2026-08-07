@@ -45,6 +45,7 @@ A plain file copy (not a browser download) may avoid quarantine.
 
 ## Requirements
 
+- Windows 10 (1809) or newer, or macOS 12 (Monterey) or newer.
 - No Python, CUDA toolkit, Homebrew, or Buzz required.
 - Access to GitHub for artifact download, or offline ZIP matching the registry.
 - GPU drivers from the OS vendor when using GPU packs.

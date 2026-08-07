@@ -1,7 +1,7 @@
 {
   "name": "@prepisovac/desktop",
   "productName": "Prepisovac",
-  "version": "2.0.0",
+  "version": "2.1.1",
   "description": "Přepis nahrávek do textu — offline, v počítači, s volitelným shrnutím (whisper.cpp)",
   "author": "Radek Boukal",
   "homepage": "https://github.com/radekboukal/prepisovac",
@@ -21,21 +21,21 @@
     "build": "npm run build -w @prepisovac/core -w @prepisovac/artifacts -w @prepisovac/stt && tsc -b --force && tsc -p tsconfig.preload.json && node scripts/copy-renderer.mjs",
     "dev": "npm run build && electron .",
     "test": "npm run build -w @prepisovac/core -w @prepisovac/artifacts -w @prepisovac/stt && vitest run",
-    "dist": "npm run build && electron-builder -c electron-builder.config.cjs",
-    "dist:host": "npm run build && electron-builder -c electron-builder.config.cjs",
-    "dist:win": "npm run build && electron-builder -c electron-builder.config.cjs --win",
-    "dist:mac": "npm run build && electron-builder -c electron-builder.config.cjs --mac",
+    "dist": "npm run build && electron-builder -c electron-builder.config.cjs --publish never",
+    "dist:host": "npm run build && electron-builder -c electron-builder.config.cjs --publish never",
+    "dist:win": "npm run build && electron-builder -c electron-builder.config.cjs --win --publish never",
+    "dist:mac": "npm run build && electron-builder -c electron-builder.config.cjs --mac --publish never",
     "verify:package": "node scripts/verify-packaged-renderer.mjs"
   },
   "dependencies": {
-    "@prepisovac/artifacts": "2.0.0",
-    "@prepisovac/core": "2.0.0",
-    "@prepisovac/stt": "2.0.0"
+    "@prepisovac/artifacts": "2.1.1",
+    "@prepisovac/core": "2.1.1",
+    "@prepisovac/stt": "2.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "electron": "33.4.11",
-    "electron-builder": "^25.1.8",
+    "electron": "43.3.0",
+    "electron-builder": "^26.15.7",
     "typescript": "^5.7.2",
     "vitest": "^3.0.5"
   }

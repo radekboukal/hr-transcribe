@@ -64,6 +64,7 @@ Kopírování ze sdílené složky (ne stažení prohlížečem) může karanté
 
 ## Požadavky
 
+- Windows 10 (1809) a novější, nebo macOS 12 (Monterey) a novější.
 - Není potřeba Python, CUDA toolkit, Homebrew ani Buzz.
 - Přístup na GitHub pro stažení artefaktů, nebo offline ZIP se stejným obsahem jako v registru.
 - GPU ovladače dle výrobce OS, pokud používáte GPU pack.

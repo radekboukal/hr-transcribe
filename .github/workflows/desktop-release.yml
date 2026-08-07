@@ -47,6 +47,8 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Normalize lockfile registry
+        run: node scripts/normalize-lock-registry.mjs
       - name: Install dependencies
         run: npm ci
         env:

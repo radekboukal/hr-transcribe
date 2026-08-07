@@ -190,7 +190,7 @@ module.exports = {
   productName: "Přepisovač",
   copyright: "© 2026 Radek Boukal",
   icon: "build/icon.png",
-  electronVersion: "33.4.11",
+  electronVersion: "43.3.0",
   directories: { output: "release" },
   // Do not use asarUnpack with npm workspaces: electron-builder resolves
   // @prepisovac/* junctions to packages/* (outside apps/desktop, no
