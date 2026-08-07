@@ -14,7 +14,7 @@
   "scripts": {
     "build": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt && tsc -b --force && tsc -p tsconfig.preload.json && node scripts/copy-renderer.mjs",
     "dev": "npm run build && electron .",
-    "test": "vitest run",
+    "test": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt && vitest run",
     "dist": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:host": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:win": "npm run build && electron-builder -c electron-builder.config.cjs --win",
