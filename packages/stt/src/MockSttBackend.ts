@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { TranscribeCancelledError } from "@hr-transcribe/core";
+import { TranscribeCancelledError } from "@prepisovac/core";
 import type { TranscribeOptions, TranscribeResult } from "./SttBackend.js";
 import type { SttBackend } from "./SttBackend.js";
 

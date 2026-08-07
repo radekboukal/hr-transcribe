@@ -1,4 +1,4 @@
-import type { LanguageCode, TranscribeOptions, TranscribeResult } from "@hr-transcribe/core";
+import type { LanguageCode, TranscribeOptions, TranscribeResult } from "@prepisovac/core";
 
 export interface SttBackend {
   id: string;

@@ -4,7 +4,7 @@ globs: config/profiles/**/*.json,config/registry.json,config/profiles.schema.jso
 alwaysApply: false
 ---
 
-# HR Transcribe — profiles & registry
+# Přepisovač — profiles & registry
 
 - Hardware profiles are **JSON only** (no YAML), validated by `config/profiles.schema.json`.
 - Every `prefer.packId` and `prefer.modelId` in a profile MUST exist in `config/registry.json`.

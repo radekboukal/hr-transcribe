@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import type { TranscribeProgress } from "@hr-transcribe/core";
-import { TranscriptionEmptyError } from "@hr-transcribe/core";
-import { TranscribeCancelledError } from "@hr-transcribe/core";
+import type { TranscribeProgress } from "@prepisovac/core";
+import { TranscriptionEmptyError } from "@prepisovac/core";
+import { TranscribeCancelledError } from "@prepisovac/core";
 import {
   whisperDecodeArgs,
   whisperInitialPromptArgs,
   whisperVadArgs,
-} from "@hr-transcribe/core";
-import { ensureArtifact, getArtifactEntry, type Registry } from "@hr-transcribe/artifacts";
+} from "@prepisovac/core";
+import { ensureArtifact, getArtifactEntry, type Registry } from "@prepisovac/artifacts";
 import type { TranscribeOptions, TranscribeResult } from "./SttBackend.js";
 import type { SttBackend } from "./SttBackend.js";
 import {

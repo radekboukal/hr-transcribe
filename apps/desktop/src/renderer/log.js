@@ -1,6 +1,6 @@
 async function loadLog() {
-  if (!window.hrTranscribe?.getLogContent) return;
-  const { path, content } = await window.hrTranscribe.getLogContent();
+  if (!window.prepisovac?.getLogContent) return;
+  const { path, content } = await window.prepisovac.getLogContent();
   const pathEl = document.getElementById("log-path");
   const contentEl = document.getElementById("log-content");
   if (pathEl) pathEl.textContent = path;
@@ -12,7 +12,7 @@ document.getElementById("btn-refresh")?.addEventListener("click", () => {
 });
 
 document.getElementById("btn-open-folder")?.addEventListener("click", async () => {
-  await window.hrTranscribe?.openLogFolder?.();
+  await window.prepisovac?.openLogFolder?.();
 });
 
 document.getElementById("btn-close")?.addEventListener("click", () => {

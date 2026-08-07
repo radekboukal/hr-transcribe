@@ -11,7 +11,7 @@ export function resolveAppRoot(startDir: string): string {
     return findAppRootWithConfig(startDir, packagedResourcesPath);
   } catch {
     throw new Error(
-      `Nelze najít config/profiles (hledáno od ${path.resolve(startDir)}). Spusťte z kořene hr-transcribe: npm run dev`
+      `Nelze najít config/profiles (hledáno od ${path.resolve(startDir)}). Spusťte z kořene prepisovac: npm run dev`
     );
   }
 }

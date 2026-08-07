@@ -10,7 +10,7 @@ describe("selectSttBackendMode", () => {
     expect(selectSttBackendMode({ isPackaged: true, useWhisperEnv: false })).toBe("whisper");
   });
 
-  it("uses whisper when HR_TRANSCRIBE_USE_WHISPER=1 in dev", () => {
+  it("uses whisper when PREPISOVAC_USE_WHISPER=1 in dev", () => {
     expect(selectSttBackendMode({ isPackaged: false, useWhisperEnv: true })).toBe("whisper");
   });
 });

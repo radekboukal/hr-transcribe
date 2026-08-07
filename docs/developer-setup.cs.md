@@ -1,12 +1,12 @@
-# Vývojářské prostředí — HR Transcribe
+# Vývojářské prostředí — Přepisovač
 
 > EN: [developer-setup.md](./developer-setup.md)
 
 ## Prerekvizity
 
 - Node.js **20+** (LTS)
-- Přístup na interní GitHub pro runtime packy (nebo offline import ZIP)
-- Pro skutečný whisper.cpp: při startu desktop app nastavit `HR_TRANSCRIBE_USE_WHISPER=1`
+- Přístup na GitHub pro runtime packy (nebo offline import ZIP)
+- Pro skutečný whisper.cpp: při startu desktop app nastavit `PREPISOVAC_USE_WHISPER=1`
 - Chyba `Electron failed to install correctly`: spusťte `node node_modules/electron/install.js` (po `npm install` běží automaticky přes root `postinstall`, pokud nemáte `ignore-scripts=true` v `.npmrc`)
 
 ### npm a lockfile
@@ -25,14 +25,14 @@ Soubor [.npmrc.public](../.npmrc.public) vynutí veřejný registry a respektuje
 ## Běh ze source
 
 ```bash
-cd hr-transcribe
+cd prepisovac
 node scripts/setup.mjs
 npm test
 npm run build
 npm run dev
 ```
 
-Výchozí `npm run dev` používá **mock** STT backend (bez packů). Pro whisper.cpp po importu packů nastavte `HR_TRANSCRIBE_USE_WHISPER=1`. Zabalená aplikace (`npm run dist`) whisper používá vždy.
+Výchozí `npm run dev` používá **mock** STT backend (bez packů). Pro whisper.cpp po importu packů nastavte `PREPISOVAC_USE_WHISPER=1`. Zabalená aplikace (`npm run dist`) whisper používá vždy.
 
 ## Balíčkování — který nástroj kdy
 
@@ -40,8 +40,8 @@ Výchozí `npm run dev` používá **mock** STT backend (bez packů). Pro whispe
 |--------|--------|--------|
 | Rychlý Windows build na PC | `npm run distro:win` nebo `distro:host` (Windows) | NSIS + portable `.exe` v `apps/desktop/release/` |
 | Jen Mac u vývojáře | `npm run distro:mac` / `distro:host` (macOS) | DMG `arm64` + `x64` |
-| Win + Mac z Windows, Mac v síti | `npm run distro` + env `HR_TRANSCRIBE_MAC_BUILD_SSH` | Win lokálně, Mac přes SSH ([scripts/distro.mjs](../scripts/distro.mjs)) |
-| **Win + Mac bez Macu** | GitHub Actions (viz níže) | Artefakty nebo [GitHub Releases](https://github.com/radekboukal/hr-transcribe/releases) |
+| Win + Mac z Windows, Mac v síti | `npm run distro` + env `PREPISOVAC_MAC_BUILD_SSH` | Win lokálně, Mac přes SSH ([scripts/distro.mjs](../scripts/distro.mjs)) |
+| **Win + Mac bez Macu** | GitHub Actions (viz níže) | Artefakty nebo [GitHub Releases](https://github.com/radekboukal/prepisovac/releases) |
 | Vývoj UI | `npm run dev` | žádný instalátor |
 
 electron-builder **neumí** macOS balíčky na Windows hostu (`--mac` na Windows selže).
@@ -49,9 +49,9 @@ electron-builder **neumí** macOS balíčky na Windows hostu (`--mac` na Windows
 ### Lokálně: Windows + Mac přes SSH
 
 ```powershell
-$env:HR_TRANSCRIBE_MAC_BUILD_SSH = "user@vase-mac.local"
-$env:HR_TRANSCRIBE_MAC_REPO_PATH = "~/projekty/hr-transcribe"   # volitelné
-$env:HR_TRANSCRIBE_MAC_FETCH = "1"   # volitelně stáhne DMG/ZIP do release/
+$env:PREPISOVAC_MAC_BUILD_SSH = "user@vase-mac.local"
+$env:PREPISOVAC_MAC_REPO_PATH = "~/projekty/prepisovac"   # volitelné
+$env:PREPISOVAC_MAC_FETCH = "1"   # volitelně stáhne DMG/ZIP do release/
 npm run distro
 ```
 
@@ -59,7 +59,7 @@ Na Macu musí být stejný klon a `npm ci`.
 
 ### GitHub Actions
 
-Repo: [github.com/radekboukal/hr-transcribe](https://github.com/radekboukal/hr-transcribe)
+Repo: [github.com/radekboukal/prepisovac](https://github.com/radekboukal/prepisovac)
 
 | Workflow | Soubor | Účel |
 |----------|--------|------|
@@ -71,7 +71,7 @@ Workflow spouští `npm ci` z npmjs.org a `node node_modules/electron/install.js
 
 Desktop release po `electron-builder` spouští `npm run verify:package` v `apps/desktop` — ověří, že zabalený renderer obsahuje CSS a že `settings.html` má vložené styly (ochrana proti rozbitému layoutu modalů).
 
-**Nepoužívejte** `asarUnpack` pro renderer (ani jiné cesty) při balení npm workspace: `@hr-transcribe/*` směřují do `packages/*` mimo `apps/desktop` a filtr ASAR unpack v electron-builderu spadne (`… must be under apps/desktop`). Místo toho spoléhejte na inline CSS ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
+**Nepoužívejte** `asarUnpack` pro renderer (ani jiné cesty) při balení npm workspace: `@prepisovac/*` směřují do `packages/*` mimo `apps/desktop` a filtr ASAR unpack v electron-builderu spadne (`… must be under apps/desktop`). Místo toho spoléhejte na inline CSS ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
 
 #### Oficiální release (GitHub Releases)
 
@@ -84,7 +84,7 @@ Výstup: NSIS + portable `.exe`, `.dmg` / `.zip` pro `arm64` a `x64`, případn�
 
 #### Ruční build (jen artefakty)
 
-1. **Actions** → *HR Transcribe desktop release* → **Run workflow** (libovolná větev).
+1. **Actions** → *Přepisovač desktop release* → **Run workflow** (libovolná větev).
 2. Nechte **publish** vypnuté (výchozí) — po doběhu stáhněte artefakty:
    - `desktop-win` — Setup + portable `.exe`
    - `desktop-mac` — DMG pro Apple Silicon a Intel
@@ -117,15 +117,15 @@ Bez podepsání a notarizace macOS po stažení z prohlížeče často hlásí, 
 Ověření po stažení DMG:
 
 ```bash
-spctl -a -vv -t install "/path/to/HR Přepisovač.app"
-codesign -dv --verbose=4 "/path/to/HR Přepisovač.app"
+spctl -a -vv -t install "/path/to/Přepisovač.app"
+codesign -dv --verbose=4 "/path/to/Přepisovač.app"
 ```
 
 Očekáváte `source=Notarized Developer ID` a úspěšné `spctl`.
 
-**Dočasný workaround bez certifikátu (jen testování):** po rozbalení DMG v Terminálu `xattr -cr "/Applications/HR Přepisovač.app"` a pak první spuštění pravým tlačítkem → Otevřít. Pro běžné uživatele to nedoporučujte.
+**Dočasný workaround bez certifikátu (jen testování):** po rozbalení DMG v Terminálu `xattr -cr "/Applications/Přepisovač.app"` a pak první spuštění pravým tlačítkem → Otevřít. Pro běžné uživatele to nedoporučujte.
 
-Bez secrets zůstávají buildy nepodepsané (interní testování).
+Bez secrets zůstávají buildy nepodepsané (lokální testování).
 
 Whisper runtime packy se do instalátoru **nedávají** — uživatel je stáhne v aplikaci (viz [installation.cs.md](./installation.cs.md)).
 

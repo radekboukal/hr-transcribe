@@ -7,7 +7,7 @@ export type BackendModeLabel = "whisper" | "mock";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export interface HrTranscribePackageMeta {
+export interface PrepisovacPackageMeta {
   publisher?: string;
   copyright?: string;
   supportHint?: string;
@@ -17,8 +17,19 @@ export interface DesktopPackageJson {
   version?: string;
   author?: string;
   description?: string;
-  hrTranscribe?: HrTranscribePackageMeta;
+  homepage?: string;
+  prepisovac?: PrepisovacPackageMeta;
 }
+
+/**
+ * Display name with diacritics. `app.getName()` returns the ASCII `productName`
+ * from package.json — that one determines the userData path and must stay ASCII.
+ */
+export const PRODUCT_NAME = "Přepisovač";
+
+export const APP_ID = "com.radekboukal.prepisovac";
+
+export const PROJECT_URL = "https://github.com/radekboukal/prepisovac";
 
 export interface AppAboutInfo {
   productName: string;
@@ -28,6 +39,7 @@ export interface AppAboutInfo {
   description: string;
   copyright: string;
   supportHint: string;
+  projectUrl: string;
   appId: string;
   isPackaged: boolean;
   platform: string;
@@ -44,19 +56,20 @@ function loadDesktopPackageJson(): DesktopPackageJson {
 
 export function getAppAboutInfo(backendMode: BackendModeLabel): AppAboutInfo {
   const pkg = loadDesktopPackageJson();
-  const hr = pkg.hrTranscribe ?? {};
+  const meta = pkg.prepisovac ?? {};
   const author = typeof pkg.author === "string" ? pkg.author : "—";
   return {
-    productName: app.getName(),
+    productName: PRODUCT_NAME,
     version: app.getVersion(),
     author,
-    publisher: hr.publisher ?? author,
+    publisher: meta.publisher ?? author,
     description: pkg.description ?? "",
-    copyright: hr.copyright ?? "",
+    copyright: meta.copyright ?? "",
     supportHint:
-      hr.supportHint ??
-      "Pro problémy použijte Soubor → diagnostický log a kontaktujte IT.",
-    appId: "com.unicorn.hr-transcribe",
+      meta.supportHint ??
+      "Problém nahlaste jako issue na GitHubu; přiložte Soubor → diagnostický log.",
+    projectUrl: pkg.homepage ?? PROJECT_URL,
+    appId: APP_ID,
     isPackaged: app.isPackaged,
     platform: process.platform,
     arch: process.arch,

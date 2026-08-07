@@ -1,11 +1,13 @@
-# HR Transcribe
+# Přepisovač
 
-Offline interview transcription for HR (Mac / Windows / Linux).
+Transcribes recordings to text **on your own computer** (Mac / Windows / Linux), with an
+optional local summary of the transcript. No cloud speech-to-text — audio never leaves
+the machine.
 
-- **Design spec:** [`docs/superpowers/specs/2026-07-27-hr-audio-transcribe-design.md`](../docs/superpowers/specs/2026-07-27-hr-audio-transcribe-design.md)
-- **Implementation plan:** [`docs/superpowers/plans/2026-07-27-hr-audio-transcribe.md`](../docs/superpowers/plans/2026-07-27-hr-audio-transcribe.md)
+- **Project:** https://github.com/radekboukal/prepisovac
+- **Author:** Radek Boukal
 - **User docs:** [`docs/`](./docs/) (CS + EN)
 
-Phase 1: local whisper.cpp transcription → copy transcript + prompt into uuAiChat.
-
-Audio never uses public cloud STT. Artifact packs come from **internal GitHub Releases**.
+Built on [whisper.cpp](https://github.com/ggml-org/whisper.cpp); the optional summary runs
+on [llama.cpp](https://github.com/ggml-org/llama.cpp). Runtime packs and models are
+downloaded from GitHub Releases on first use.

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Konfigurace — HR Přepisovač</title>
+    <title>Konfigurace — Přepisovač</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="settings.css" />
   </head>
@@ -56,7 +56,7 @@
         <label class="field-compact thread-mode-option">
           <input type="checkbox" id="vad-enabled" />
           <span
-            >Ořezávat ticho před přepisem (VAD) — <span class="muted">u pohovorů obvykle
+            >Ořezávat ticho před přepisem (VAD) — <span class="muted">u mluveného slova obvykle
             zkrátí přepis o 30–50 % a potlačí vymyšlené věty v tichu</span></span
           >
         </label>
@@ -85,11 +85,11 @@
       <section class="panel">
         <h2>Slovník vlastních jmen</h2>
         <p class="muted small">
-          Jména uchazečů, názvy pozic, produktů a interní zkratky. Předá se whisperu jako
+          Jména mluvčích, názvy firem, produktů a odborné zkratky. Předá se whisperu jako
           nápověda (<code>--prompt</code>) — nejvíc pomáhá právě u vlastních jmen. Oddělujte
           čárkou nebo novým řádkem, max. <span id="vocabulary-max">600</span> znaků.
         </p>
-        <textarea id="whisper-vocabulary" rows="4" placeholder="Nováková, Kubernetes, uuAiChat, náborář"></textarea>
+        <textarea id="whisper-vocabulary" rows="4" placeholder="Nováková, Kubernetes, Grafana, ARPU"></textarea>
         <p id="vocabulary-count" class="muted small"></p>
       </section>
 
@@ -97,7 +97,7 @@
         <h2>Lokální shrnutí přepisu</h2>
         <p class="muted small">
           Shrnutí vytvoří jazykový model přímo v počítači (llama.cpp), takže přepis
-          neopouští zařízení. Alternativa k vložení přepisu do uuAiChat.
+          neopouští zařízení. Alternativa k vložení přepisu do AI chatu.
         </p>
         <dl id="local-summary-info" class="kv-list muted small"></dl>
         <label class="field-compact thread-mode-option">

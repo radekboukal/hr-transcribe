@@ -18,7 +18,7 @@ actually installed, so a missing GPU pack degrades instead of failing (`resolveP
 
 Packs marked *Must be built* have `sha256: REPLACE_AFTER_BUILD` in
 [`config/registry.json`](../config/registry.json); build them per
-[`scripts/build-whisper-pack.md`](../scripts/build-whisper-pack.md) and upload to the internal
+[`scripts/build-whisper-pack.md`](../scripts/build-whisper-pack.md) and upload to the
 mirror. Until then those profiles run on the next chain entry and the Configuration window shows
 the substitution under *Přepisovací nástroj*.
 

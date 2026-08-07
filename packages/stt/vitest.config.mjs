@@ -7,14 +7,14 @@ const packageRoot = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      "@hr-transcribe/core": path.resolve(packageRoot, "../core/src/index.ts"),
-      "@hr-transcribe/artifacts": path.resolve(packageRoot, "../artifacts/src/index.ts"),
+      "@prepisovac/core": path.resolve(packageRoot, "../core/src/index.ts"),
+      "@prepisovac/artifacts": path.resolve(packageRoot, "../artifacts/src/index.ts"),
     },
   },
   test: {
     server: {
       deps: {
-        inline: ["@hr-transcribe/core", "@hr-transcribe/artifacts"],
+        inline: ["@prepisovac/core", "@prepisovac/artifacts"],
       },
     },
   },

@@ -39,6 +39,17 @@
   text-align: left;
 }
 
+.about-project-link {
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.about-project-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
 .settings-main h1 {
   margin: 0 0 0.35rem;
   font-size: 1.15rem;

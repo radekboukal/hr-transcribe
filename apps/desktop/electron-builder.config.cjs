@@ -186,13 +186,14 @@ const macTargets =
     : [{ target: "zip", arch: ["arm64", "x64"] }];
 
 module.exports = {
-  appId: "com.unicorn.hr-transcribe",
-  productName: "HR Přepisovač",
+  appId: "com.radekboukal.prepisovac",
+  productName: "Přepisovač",
+  copyright: "© 2026 Radek Boukal",
   icon: "build/icon.png",
   electronVersion: "33.4.11",
   directories: { output: "release" },
   // Do not use asarUnpack with npm workspaces: electron-builder resolves
-  // @hr-transcribe/* junctions to packages/* (outside apps/desktop, no
+  // @prepisovac/* junctions to packages/* (outside apps/desktop, no
   // "node_modules" in the real path) and asarUnpack's getRelativePath throws.
   // Renderer CSS is inlined into HTML at build time (copy-renderer.mjs).
   files: [

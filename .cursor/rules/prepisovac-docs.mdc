@@ -1,11 +1,11 @@
 ---
-description: Keep hr-transcribe documentation in sync with implementation changes
+description: Keep prepisovac documentation in sync with implementation changes
 alwaysApply: true
 ---
 
-# HR Transcribe — documentation sync
+# Přepisovač — documentation sync
 
-When you change implementation under `hr-transcribe/`, you MUST update the matching docs in the **same change set**. Do not defer docs unless the user explicitly waives them.
+When you change implementation under `prepisovac/`, you MUST update the matching docs in the **same change set**. Do not defer docs unless the user explicitly waives them.
 
 ## Change → document map
 

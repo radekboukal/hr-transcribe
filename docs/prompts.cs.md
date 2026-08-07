@@ -1,4 +1,4 @@
-# Prompty — uuAiChat
+# Prompty pro shrnutí
 
 > EN: [prompts.md](./prompts.md)
 
@@ -12,6 +12,6 @@
 - `{{TRANSCRIPT}}` — celý přepis  
 - `{{TEMPLATE}}` — volitelná struktura souhrnu (prázdné = výchozí struktura modelu)
 
-UI nabídne „Kopírovat prompt + přepis“ pro vložení do uuAiChat.
+UI nabídne „Kopírovat prompt + přepis“ pro vložení do AI chatu.
 
 _Status: skeleton._

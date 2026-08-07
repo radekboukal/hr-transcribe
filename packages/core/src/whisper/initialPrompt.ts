@@ -7,16 +7,14 @@ import type { LanguageCode } from "../types.js";
 export const MAX_WHISPER_PROMPT_CHARS = 600;
 
 export const DEFAULT_WHISPER_PROMPT_CS =
-  "Přepis pracovního pohovoru v češtině. Mluví personalista a uchazeč. " +
+  "Přepis mluveného slova v češtině. Hovoří jeden nebo více mluvčích. " +
   "Piš s diakritikou, interpunkcí a velkými písmeny na začátku vět. " +
-  "Časté výrazy: pohovor, uchazeč, personalista, životopis, reference, zkušební doba, " +
-  "výpovědní lhůta, mzda, benefity, home office, seniorita, onboarding, nástup.";
+  "Zachovej odborné termíny, zkratky, názvy firem a produktů tak, jak zazněly.";
 
 export const DEFAULT_WHISPER_PROMPT_EN =
-  "Transcript of a job interview in English. A recruiter and a candidate are speaking. " +
+  "Transcript of spoken English. One or more speakers are talking. " +
   "Use correct punctuation and capitalisation. " +
-  "Common terms: interview, candidate, recruiter, resume, references, probation period, " +
-  "notice period, salary, benefits, remote work, seniority, onboarding, start date.";
+  "Keep technical terms, acronyms, company and product names as they were spoken.";
 
 export function defaultWhisperPrompt(language: LanguageCode): string {
   return language === "en" ? DEFAULT_WHISPER_PROMPT_EN : DEFAULT_WHISPER_PROMPT_CS;
@@ -54,7 +52,7 @@ function fitTerms(terms: string[], budget: number): string[] {
 
 export interface BuildWhisperInitialPromptInput {
   language: LanguageCode;
-  /** Free-form names and terminology from settings (candidate names, roles, products). */
+  /** Free-form names and terminology from settings (speaker names, products, acronyms). */
   vocabulary?: string | null;
   /** Replaces the built-in domain prompt when provided. */
   basePromptOverride?: string | null;

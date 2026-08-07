@@ -71,7 +71,7 @@ async function applyAudioPath(filePath) {
     setAudioPath("");
     return;
   }
-  const result = await window.hrTranscribe.validateAudioPath(filePath);
+  const result = await window.prepisovac.validateAudioPath(filePath);
   if (!result.ok) {
     setAudioPath("");
     setTranscribeStatus(result.message, "error");
@@ -95,7 +95,7 @@ function isTranscriptionEmptyError(err) {
 
 async function runTranscribeJobUi(audioPath, language, templateSection, options = {}) {
   const { transcriptAnchorPath, successMessage } = options;
-  const result = await window.hrTranscribe.runJob({
+  const result = await window.prepisovac.runJob({
     audioPath,
     language,
     templateSection,
@@ -126,11 +126,11 @@ async function runTranscribeJobUi(audioPath, language, templateSection, options 
 async function offerTranscodeAndRetry(originalPath, language, templateSection) {
   const detail =
     "Aplikace nahrávku nepřečetla (často špatný kodek nebo nesoulad přípony s obsahem). Převod na WAV vyžaduje stažený ffmpeg v kroku 1. Přepis se uloží vedle původní nahrávky.";
-  const accepted = await window.hrTranscribe.offerTranscode(detail);
+  const accepted = await window.prepisovac.offerTranscode(detail);
   if (!accepted) return false;
 
   setTranscribeStatus("Převádím na WAV…");
-  const wavPath = await window.hrTranscribe.transcodeForWhisper(originalPath);
+  const wavPath = await window.prepisovac.transcodeForWhisper(originalPath);
   setTranscribeStatus("Probíhá přepis převedené nahrávky…");
   await runTranscribeJobUi(wavPath, language, templateSection, {
     transcriptAnchorPath: originalPath,
@@ -318,7 +318,7 @@ function updateSetupUi(readiness) {
     if (isMock) {
       backendEl.hidden = false;
       backendEl.textContent =
-        "Vývojářský režim (mock). Pro skutečný přepis použijte zabalenou aplikaci nebo HR_TRANSCRIBE_USE_WHISPER=1.";
+        "Vývojářský režim (mock). Pro skutečný přepis použijte zabalenou aplikaci nebo PREPISOVAC_USE_WHISPER=1.";
     } else {
       backendEl.hidden = true;
     }
@@ -326,9 +326,9 @@ function updateSetupUi(readiness) {
 }
 
 async function refreshReadiness() {
-  if (!window.hrTranscribe?.getReadiness) return;
+  if (!window.prepisovac?.getReadiness) return;
 
-  const readiness = await window.hrTranscribe.getReadiness();
+  const readiness = await window.prepisovac.getReadiness();
   lastReadiness = readiness;
   updateSetupUi(readiness);
 }
@@ -389,7 +389,7 @@ function renderQueueItem(item) {
   remove.addEventListener("click", async () => {
     remove.disabled = true;
     try {
-      renderQueue(await window.hrTranscribe.removeFromQueue(item.id));
+      renderQueue(await window.prepisovac.removeFromQueue(item.id));
     } catch (err) {
       setQueueStatus(friendlyError(err), "error");
     }
@@ -407,7 +407,7 @@ function renderQueueItem(item) {
     link.title = item.transcriptPath;
     link.addEventListener("click", async (e) => {
       e.preventDefault();
-      await window.hrTranscribe.openPath(item.transcriptPath);
+      await window.prepisovac.openPath(item.transcriptPath);
     });
     detail.appendChild(link);
   }
@@ -442,8 +442,8 @@ function renderQueue(snapshot) {
 }
 
 async function refreshQueue() {
-  if (!window.hrTranscribe?.listQueue) return;
-  renderQueue(await window.hrTranscribe.listQueue());
+  if (!window.prepisovac?.listQueue) return;
+  renderQueue(await window.prepisovac.listQueue());
 }
 
 function currentLanguage() {
@@ -456,7 +456,7 @@ function currentTemplateSection() {
 
 async function enqueueAudioPaths(audioPaths) {
   if (audioPaths.length === 0) return;
-  const result = await window.hrTranscribe.addToQueue({
+  const result = await window.prepisovac.addToQueue({
     audioPaths,
     language: currentLanguage(),
     templateSection: currentTemplateSection(),
@@ -493,9 +493,9 @@ function updateDiarizationWarning() {
 }
 
 async function refreshDiarizationSetting() {
-  if (!window.hrTranscribe?.getSettings) return;
+  if (!window.prepisovac?.getSettings) return;
   try {
-    const settings = await window.hrTranscribe.getSettings();
+    const settings = await window.prepisovac.getSettings();
     speakerDiarizationEnabled = settings.speakerDiarizationEnabled === true;
   } catch {
     speakerDiarizationEnabled = false;
@@ -517,9 +517,9 @@ function updateLocalSummaryVisibility() {
 }
 
 async function refreshLocalSummaryAvailability() {
-  if (!window.hrTranscribe?.getLocalSummaryStatus) return;
+  if (!window.prepisovac?.getLocalSummaryStatus) return;
   try {
-    const status = await window.hrTranscribe.getLocalSummaryStatus();
+    const status = await window.prepisovac.getLocalSummaryStatus();
     localSummaryEnabled =
       status.enabled && status.supported && status.packInstalled && status.modelInstalled;
   } catch {
@@ -537,13 +537,13 @@ function setReadinessFeedback(text, kind = "") {
 
 async function init() {
   try {
-    if (!window.hrTranscribe) {
+    if (!window.prepisovac) {
       throw new Error(
-        "Spusťte aplikaci přes npm run dev v hr-transcribe (ne otevírejte HTML v prohlížeči)."
+        "Spusťte aplikaci přes npm run dev v prepisovac (ne otevírejte HTML v prohlížeči)."
       );
     }
 
-    window.hrTranscribe.onSettingsChanged(() => {
+    window.prepisovac.onSettingsChanged(() => {
       void refreshReadiness();
       void refreshLocalSummaryAvailability();
       void refreshDiarizationSetting();
@@ -553,22 +553,22 @@ async function init() {
       updateDiarizationWarning();
     });
 
-    window.hrTranscribe.onJobProgress?.((progress) => {
+    window.prepisovac.onJobProgress?.((progress) => {
       updateTranscribeProgress(progress);
     });
 
-    window.hrTranscribe.onQueueChanged?.((snapshot) => {
+    window.prepisovac.onQueueChanged?.((snapshot) => {
       renderQueue(snapshot);
     });
 
-    appOptions = await window.hrTranscribe.getOptions();
+    appOptions = await window.prepisovac.getOptions();
 
     await refreshReadiness();
     await refreshQueue();
     await refreshLocalSummaryAvailability();
     await refreshDiarizationSetting();
 
-    const formats = await window.hrTranscribe.getSupportedAudioFormats();
+    const formats = await window.prepisovac.getSupportedAudioFormats();
     const hint = document.getElementById("audio-formats-hint");
     if (hint) {
       hint.textContent = `Podporované formáty: ${formats.label}. Pro neobvyklé soubory doporučujeme WAV.`;
@@ -626,7 +626,7 @@ document.getElementById("setup-toggle")?.addEventListener("click", () => {
 });
 
 document.getElementById("btn-pick")?.addEventListener("click", async () => {
-  const path = await window.hrTranscribe.openAudio();
+  const path = await window.prepisovac.openAudio();
   if (path) await applyAudioPath(path);
 });
 
@@ -650,19 +650,19 @@ document.getElementById("btn-setup-download")?.addEventListener("click", async (
 
     if (!lastReadiness.packInstalled) {
       setReadinessFeedback("Stahuji přepisovací nástroj… (1/3)");
-      await window.hrTranscribe.ensureArtifact("pack", lastReadiness.packId);
+      await window.prepisovac.ensureArtifact("pack", lastReadiness.packId);
       await refreshReadiness();
     }
 
     if (!lastReadiness?.modelInstalled) {
       setReadinessFeedback("Stahuji jazykový model… (2/3)");
-      await window.hrTranscribe.ensureArtifact("model", lastReadiness.modelId);
+      await window.prepisovac.ensureArtifact("model", lastReadiness.modelId);
       await refreshReadiness();
     }
 
     if (!lastReadiness?.ffmpegInstalled) {
       setReadinessFeedback("Stahuji převod audio (ffmpeg)… (3/3)");
-      await window.hrTranscribe.ensureArtifact("pack", lastReadiness.ffmpegPackId);
+      await window.prepisovac.ensureArtifact("pack", lastReadiness.ffmpegPackId);
       await refreshReadiness();
     }
 
@@ -683,7 +683,7 @@ document.getElementById("btn-import-pack")?.addEventListener("click", async () =
   if (!lastReadiness) await refreshReadiness();
   if (!lastReadiness) return;
   try {
-    const res = await window.hrTranscribe.importArtifact("pack", lastReadiness.packId);
+    const res = await window.prepisovac.importArtifact("pack", lastReadiness.packId);
     if (res.ok) {
       await refreshReadiness();
       setReadinessFeedback("Přepisovací nástroj importován.", "success");
@@ -697,7 +697,7 @@ document.getElementById("btn-import-model")?.addEventListener("click", async () 
   if (!lastReadiness) await refreshReadiness();
   if (!lastReadiness) return;
   try {
-    const res = await window.hrTranscribe.importArtifact("model", lastReadiness.modelId);
+    const res = await window.prepisovac.importArtifact("model", lastReadiness.modelId);
     if (res.ok) {
       await refreshReadiness();
       setReadinessFeedback("Model importován.", "success");
@@ -716,7 +716,7 @@ document.getElementById("btn-transcribe")?.addEventListener("click", async () =>
     return;
   }
 
-  const validation = await window.hrTranscribe.validateAudioPath(audioPath);
+  const validation = await window.prepisovac.validateAudioPath(audioPath);
   if (!validation.ok) {
     setTranscribeStatus(validation.message, "error");
     return;
@@ -795,14 +795,14 @@ document.getElementById("btn-stop-transcribe")?.addEventListener("click", async 
     status.textContent = "Zastavuji přepis…";
     status.className = "feedback";
   }
-  await window.hrTranscribe.cancelJob();
+  await window.prepisovac.cancelJob();
   if (stopBtn) stopBtn.disabled = false;
 });
 
 document.getElementById("transcript-link")?.addEventListener("click", async (e) => {
   e.preventDefault();
   if (!lastTranscriptPath) return;
-  const res = await window.hrTranscribe.openPath(lastTranscriptPath);
+  const res = await window.prepisovac.openPath(lastTranscriptPath);
   const status = document.getElementById("status");
   if (!res.ok && status) {
     status.textContent = res.error || "Soubor se nepodařilo otevřít.";
@@ -813,7 +813,7 @@ document.getElementById("transcript-link")?.addEventListener("click", async (e) 
 document.getElementById("transcript-folder-link")?.addEventListener("click", async (e) => {
   e.preventDefault();
   if (!lastTranscriptPath) return;
-  const res = await window.hrTranscribe.showInFolder(lastTranscriptPath);
+  const res = await window.prepisovac.showInFolder(lastTranscriptPath);
   const status = document.getElementById("status");
   if (!res.ok && status) {
     status.textContent = res.error || "Složku se nepodařilo otevřít.";
@@ -823,7 +823,7 @@ document.getElementById("transcript-folder-link")?.addEventListener("click", asy
 
 document.getElementById("btn-pick-batch")?.addEventListener("click", async () => {
   try {
-    const paths = await window.hrTranscribe.openAudioMulti();
+    const paths = await window.prepisovac.openAudioMulti();
     if (paths.length === 0) return;
     await enqueueAudioPaths(paths);
   } catch (err) {
@@ -839,7 +839,7 @@ document.getElementById("btn-queue-start")?.addEventListener("click", async () =
     );
     return;
   }
-  const res = await window.hrTranscribe.startQueue();
+  const res = await window.prepisovac.startQueue();
   if (!res.ok) {
     setQueueStatus(res.error ?? "Frontu se nepodařilo spustit.", "error");
     return;
@@ -848,12 +848,12 @@ document.getElementById("btn-queue-start")?.addEventListener("click", async () =
 });
 
 document.getElementById("btn-queue-stop")?.addEventListener("click", async () => {
-  await window.hrTranscribe.stopQueue();
+  await window.prepisovac.stopQueue();
   setQueueStatus("Fronta zastavena.");
 });
 
 document.getElementById("btn-queue-clear")?.addEventListener("click", async () => {
-  renderQueue(await window.hrTranscribe.clearFinishedQueue());
+  renderQueue(await window.prepisovac.clearFinishedQueue());
   setQueueStatus("");
 });
 
@@ -867,7 +867,7 @@ document.getElementById("btn-local-summary")?.addEventListener("click", async ()
   setLocalSummaryFeedback("Spouštím lokální model — první běh trvá déle…");
 
   try {
-    const result = await window.hrTranscribe.runLocalSummary({
+    const result = await window.prepisovac.runLocalSummary({
       transcript: lastTranscript,
       language: currentLanguage(),
       templateSection: currentTemplateSection(),
@@ -879,7 +879,7 @@ document.getElementById("btn-local-summary")?.addEventListener("click", async ()
     if (copyBtn) copyBtn.hidden = false;
     setLocalSummaryFeedback(
       result.truncated
-        ? "Shrnutí hotové. Přepis byl pro model zkrácen — zkontrolujte konec pohovoru ručně."
+        ? "Shrnutí hotové. Přepis byl pro model zkrácen — zkontrolujte konec nahrávky ručně."
         : `Shrnutí hotové za ${Math.round(result.elapsedMs / 1000)} s.`,
       result.truncated ? "warning" : "success"
     );
@@ -894,7 +894,7 @@ document.getElementById("btn-local-summary")?.addEventListener("click", async ()
 document.getElementById("btn-copy-summary")?.addEventListener("click", async () => {
   const output = document.getElementById("local-summary-text");
   if (!output?.value) return;
-  await window.hrTranscribe.copyToClipboard(output.value);
+  await window.prepisovac.copyToClipboard(output.value);
   setLocalSummaryFeedback("Shrnutí zkopírováno do schránky.", "success");
 });
 

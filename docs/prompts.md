@@ -1,4 +1,4 @@
-# Prompts — uuAiChat
+# Summary prompts
 
 > CS: [prompts.cs.md](./prompts.cs.md)
 
@@ -12,6 +12,6 @@
 - `{{TRANSCRIPT}}` — full transcript text  
 - `{{TEMPLATE}}` — optional summary structure (empty = model default structure)
 
-App UI should offer “Copy prompt + transcript” for paste into uuAiChat.
+App UI should offer “Copy prompt + transcript” for paste into an AI chat.
 
 _Status: skeleton._

@@ -1,4 +1,4 @@
-# Zrcadlení artefaktů na GitHub — HR Transcribe
+# Zrcadlení artefaktů na GitHub — Přepisovač
 
 > EN: [artifact-mirror.md](./artifact-mirror.md)
 
@@ -6,10 +6,10 @@ Aplikace stahuje runtime packy a modely z **vašeho** GitHub repozitáře (`conf
 
 ## 1. Repozitář a release
 
-1. Vytvořte prázdný repo, např. `hr-transcribe-artifacts` (veřejný nebo privátní podle IT).
-2. V `hr-transcribe/config/registry.json` nahraďte `YOUR_GITHUB_USER` skutečným vlastníkem:
+1. Vytvořte prázdný repo, např. `prepisovac-artifacts` (veřejný nebo privátní podle IT).
+2. V `prepisovac/config/registry.json` nahraďte `YOUR_GITHUB_USER` skutečným vlastníkem:
 
-   `https://github.com/VASE_ORG/hr-transcribe-artifacts`
+   `https://github.com/VASE_ORG/prepisovac-artifacts`
 
 3. V GitHubu vytvořte **dva release** (tagy musí sedět s registry):
 
@@ -84,11 +84,11 @@ sha256sum ggml-medium.bin
 ## 7. GitHub CLI — příklad uploadu
 
 ```bash
-gh release create runtime-v1 --repo YOUR_GITHUB_USER/hr-transcribe-artifacts --title "Runtime v1" --notes "whisper.cpp v1.9.1 mirrors"
-gh release upload runtime-v1 whisper-win-x64-cpu.zip --repo YOUR_GITHUB_USER/hr-transcribe-artifacts
+gh release create runtime-v1 --repo YOUR_GITHUB_USER/prepisovac-artifacts --title "Runtime v1" --notes "whisper.cpp v1.9.1 mirrors"
+gh release upload runtime-v1 whisper-win-x64-cpu.zip --repo YOUR_GITHUB_USER/prepisovac-artifacts
 
-gh release create models-v1 --repo YOUR_GITHUB_USER/hr-transcribe-artifacts --title "Models v1"
-gh release upload models-v1 ggml-small.bin ggml-medium.bin ggml-large-v3-q5_0.bin --repo YOUR_GITHUB_USER/hr-transcribe-artifacts
+gh release create models-v1 --repo YOUR_GITHUB_USER/prepisovac-artifacts --title "Models v1"
+gh release upload models-v1 ggml-small.bin ggml-medium.bin ggml-large-v3-q5_0.bin --repo YOUR_GITHUB_USER/prepisovac-artifacts
 ```
 
 ## 8. Znovu sestavit aplikaci
@@ -96,7 +96,7 @@ gh release upload models-v1 ggml-small.bin ggml-medium.bin ggml-large-v3-q5_0.bi
 Po úpravě `registry.json`:
 
 ```bash
-cd hr-transcribe
+cd prepisovac
 npm run build
 npm run dist
 ```

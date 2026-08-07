@@ -1,18 +1,18 @@
 {
-  "name": "hr-transcribe",
+  "name": "prepisovac",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt -w @hr-transcribe/desktop",
+    "build": "npm run build -w @prepisovac/core -w @prepisovac/artifacts -w @prepisovac/stt -w @prepisovac/desktop",
     "test": "npm run test --workspaces --if-present",
-    "dev": "npm run dev -w @hr-transcribe/desktop",
+    "dev": "npm run dev -w @prepisovac/desktop",
     "distro": "node scripts/distro.mjs",
-    "distro:host": "npm run dist:host -w @hr-transcribe/desktop",
-    "distro:win": "npm run dist:win -w @hr-transcribe/desktop",
-    "distro:mac": "npm run dist:mac -w @hr-transcribe/desktop",
+    "distro:host": "npm run dist:host -w @prepisovac/desktop",
+    "distro:win": "npm run dist:win -w @prepisovac/desktop",
+    "distro:mac": "npm run dist:mac -w @prepisovac/desktop",
     "setup": "node scripts/setup.mjs",
     "postinstall": "node ./node_modules/electron/install.js",
     "uu-safe-install": "npx uu-safe-install"

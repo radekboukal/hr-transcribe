@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rozchodí nepodepsaný HR Přepisovač na macOS (bez Apple Developer účtu).
+# Rozchodí nepodepsaný Přepisovač na macOS (bez Apple Developer účtu).
 #
 # Dělá dvě věci — obě jsou potřeba:
 #   1) xattr -cr     → odstraní karanténu (příznak „stáhnuto z internetu“)
@@ -12,20 +12,20 @@
 # se spustí a do půl sekundy spadne (SIGTRAP v ElectronMain).
 set -euo pipefail
 
-APP="${1:-/Applications/HR Přepisovač.app}"
+APP="${1:-/Applications/Přepisovač.app}"
 
 if [[ "$APP" == /Volumes/* ]]; then
   echo "Zadaná cesta míří na připojený DMG ($APP) — to je svazek jen pro čtení."
   echo "Nejdřív aplikaci přetáhněte do složky Aplikace, pak spusťte:"
-  echo "  $0 \"/Applications/HR Přepisovač.app\""
+  echo "  $0 \"/Applications/Přepisovač.app\""
   exit 1
 fi
 
 if [[ ! -d "$APP" ]]; then
   echo "Aplikace nenalezena: $APP"
   echo ""
-  echo "1) Otevřete DMG ze release, přetáhněte HR Přepisovač do Aplikace."
-  echo "2) Spusťte znovu: $0 \"/Applications/HR Přepisovač.app\""
+  echo "1) Otevřete DMG ze release, přetáhněte Přepisovač do Aplikace."
+  echo "2) Spusťte znovu: $0 \"/Applications/Přepisovač.app\""
   exit 1
 fi
 
@@ -39,7 +39,7 @@ fi
 echo "1/3 Odstraňuji karanténu…"
 xattr -cr "$APP"
 
-WORKDIR="$(mktemp -d -t hr-transcribe)"
+WORKDIR="$(mktemp -d -t prepisovac)"
 trap 'rm -rf "$WORKDIR"' EXIT
 ENTITLEMENTS="$WORKDIR/entitlements.plist"
 cat >"$ENTITLEMENTS" <<'PLIST'
@@ -87,7 +87,7 @@ if codesign --verify --deep --strict --verbose=2 "$APP" &&
   codesign --display --entitlements :- "$APP" 2>&1 |
     grep -q "com.apple.security.cs.allow-jit"; then
   echo ""
-  echo "Hotovo. Spusťte: Finder → Aplikace → HR Přepisovač (dvojklik)."
+  echo "Hotovo. Spusťte: Finder → Aplikace → Přepisovač (dvojklik)."
   echo "Pokud se objeví „Apple nemůže zkontrolovat, zda aplikace neobsahuje"
   echo "škodlivý software“, jděte do Nastavení systému → Soukromí a zabezpečení"
   echo "a klikněte na Přesto otevřít (tlačítko se objeví až po prvním pokusu o spuštění)."

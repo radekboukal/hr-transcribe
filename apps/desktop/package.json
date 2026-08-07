@@ -1,20 +1,26 @@
 {
-  "name": "@hr-transcribe/desktop",
-  "version": "1.1.1",
-  "description": "Offline HR interview transcription (whisper.cpp)",
-  "author": "Unicorn",
-  "hrTranscribe": {
-    "publisher": "Unicorn Software Factory",
-    "copyright": "© 2026 Unicorn",
-    "supportHint": "Pro problémy použijte Soubor → diagnostický log a kontaktujte IT."
+  "name": "@prepisovac/desktop",
+  "productName": "Prepisovac",
+  "version": "2.0.0",
+  "description": "Přepis nahrávek do textu — offline, v počítači, s volitelným shrnutím (whisper.cpp)",
+  "author": "Radek Boukal",
+  "homepage": "https://github.com/radekboukal/prepisovac",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/radekboukal/prepisovac.git"
+  },
+  "prepisovac": {
+    "publisher": "Radek Boukal",
+    "copyright": "© 2026 Radek Boukal",
+    "supportHint": "Problém nahlaste jako issue na GitHubu; přiložte Soubor → diagnostický log."
   },
   "private": true,
   "type": "module",
   "main": "./dist/main.js",
   "scripts": {
-    "build": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt && tsc -b --force && tsc -p tsconfig.preload.json && node scripts/copy-renderer.mjs",
+    "build": "npm run build -w @prepisovac/core -w @prepisovac/artifacts -w @prepisovac/stt && tsc -b --force && tsc -p tsconfig.preload.json && node scripts/copy-renderer.mjs",
     "dev": "npm run build && electron .",
-    "test": "npm run build -w @hr-transcribe/core -w @hr-transcribe/artifacts -w @hr-transcribe/stt && vitest run",
+    "test": "npm run build -w @prepisovac/core -w @prepisovac/artifacts -w @prepisovac/stt && vitest run",
     "dist": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:host": "npm run build && electron-builder -c electron-builder.config.cjs",
     "dist:win": "npm run build && electron-builder -c electron-builder.config.cjs --win",
@@ -22,9 +28,9 @@
     "verify:package": "node scripts/verify-packaged-renderer.mjs"
   },
   "dependencies": {
-    "@hr-transcribe/artifacts": "1.1.1",
-    "@hr-transcribe/core": "1.1.1",
-    "@hr-transcribe/stt": "1.1.1"
+    "@prepisovac/artifacts": "2.0.0",
+    "@prepisovac/core": "2.0.0",
+    "@prepisovac/stt": "2.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

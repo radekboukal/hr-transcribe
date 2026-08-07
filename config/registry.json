@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://github.com/YOUR_GITHUB_USER/hr-transcribe-artifacts",
+  "baseUrl": "https://github.com/YOUR_GITHUB_USER/prepisovac-artifacts",
   "source": "internal-github-releases",
   "publicFallbackEnabled": false,
   "pinnedUpstream": {

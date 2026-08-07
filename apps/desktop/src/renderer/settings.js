@@ -62,8 +62,8 @@ function setLocalSummaryStatus(text, kind = "") {
 }
 
 async function refreshLocalSummary() {
-  if (!window.hrTranscribe?.getLocalSummaryStatus) return;
-  const status = await window.hrTranscribe.getLocalSummaryStatus();
+  if (!window.prepisovac?.getLocalSummaryStatus) return;
+  const status = await window.prepisovac.getLocalSummaryStatus();
   fillDl(document.getElementById("local-summary-info"), [
     ["Balíček llama.cpp", status.packId],
     ["Model", status.modelId],
@@ -87,7 +87,7 @@ async function refreshLocalSummary() {
 
   if (!status.supported) {
     setLocalSummaryStatus(
-      `Lokální shrnutí potřebuje aspoň 16 GB RAM, počítač má ${status.ramGb} GB. Použijte uuAiChat.`,
+      `Lokální shrnutí potřebuje aspoň 16 GB RAM, počítač má ${status.ramGb} GB. Použijte externí AI chat.`,
       "warning"
     );
   }
@@ -138,8 +138,8 @@ function fillDl(dl, rows) {
 }
 
 async function refreshThreadSection() {
-  if (!window.hrTranscribe?.getHardware) return;
-  const hwInfo = await window.hrTranscribe.getHardware(profileOverrideFromSelect());
+  if (!window.prepisovac?.getHardware) return;
+  const hwInfo = await window.prepisovac.getHardware(profileOverrideFromSelect());
   latestHwInfo = hwInfo;
   const h = hwInfo.hw;
   fillDl(document.getElementById("thread-hw-info"), [
@@ -163,8 +163,8 @@ async function refreshThreadSection() {
 
 async function refreshStoragePaths() {
   const dl = document.getElementById("storage-paths");
-  if (!dl || !window.hrTranscribe?.getStorageInfo) return;
-  const s = await window.hrTranscribe.getStorageInfo(
+  if (!dl || !window.prepisovac?.getStorageInfo) return;
+  const s = await window.prepisovac.getStorageInfo(
     profileOverrideFromSelect(),
     savedSpeakerDiarizationEnabled
   );
@@ -182,8 +182,8 @@ async function refreshStoragePaths() {
 
 async function refreshArtifactPreview() {
   const dl = document.getElementById("artifact-preview");
-  if (!dl || !window.hrTranscribe?.getReadiness) return;
-  const r = await window.hrTranscribe.getReadiness(
+  if (!dl || !window.prepisovac?.getReadiness) return;
+  const r = await window.prepisovac.getReadiness(
     profileOverrideFromSelect(),
     savedSpeakerDiarizationEnabled
   );
@@ -224,17 +224,17 @@ async function refreshArtifactPreview() {
 }
 
 async function init() {
-  if (!window.hrTranscribe) {
+  if (!window.prepisovac) {
     setStatus("Chybí připojení k aplikaci.", "error");
     return;
   }
 
-  const hw = await window.hrTranscribe.getHardware();
+  const hw = await window.prepisovac.getHardware();
   latestHwInfo = hw;
-  const profiles = await window.hrTranscribe.listProfiles();
-  const settings = await window.hrTranscribe.getSettings();
+  const profiles = await window.prepisovac.listProfiles();
+  const settings = await window.prepisovac.getSettings();
   savedSpeakerDiarizationEnabled = settings.speakerDiarizationEnabled === true;
-  appOptions = await window.hrTranscribe.getOptions();
+  appOptions = await window.prepisovac.getOptions();
 
   const vadCheckbox = document.getElementById("vad-enabled");
   if (vadCheckbox) vadCheckbox.checked = settings.vadEnabled !== false;
@@ -326,10 +326,10 @@ async function init() {
     void refreshArtifactPreview();
   });
 
-  if (window.hrTranscribe.onSettingsChanged) {
-    window.hrTranscribe.onSettingsChanged(() => {
+  if (window.prepisovac.onSettingsChanged) {
+    window.prepisovac.onSettingsChanged(() => {
       void (async () => {
-        const s = await window.hrTranscribe.getSettings();
+        const s = await window.prepisovac.getSettings();
         savedSpeakerDiarizationEnabled = s.speakerDiarizationEnabled === true;
         await refreshArtifactPreview();
         await refreshStoragePaths();
@@ -345,7 +345,7 @@ document.getElementById("btn-save")?.addEventListener("click", async () => {
   try {
     const mode = threadModeFromUI();
     const manualVal = Number(document.getElementById("manual-threads")?.value);
-    await window.hrTranscribe.setSettings({
+    await window.prepisovac.setSettings({
       profileOverrideId: profileOverrideFromSelect() ?? "",
       whisperThreadsMode: mode,
       whisperThreads: mode === "manual" ? manualVal : undefined,
@@ -370,14 +370,14 @@ document.getElementById("btn-download-llm")?.addEventListener("click", async () 
   const button = document.getElementById("btn-download-llm");
   if (button) button.disabled = true;
   try {
-    const status = await window.hrTranscribe.getLocalSummaryStatus();
+    const status = await window.prepisovac.getLocalSummaryStatus();
     if (!status.packInstalled) {
       setLocalSummaryStatus("Stahuji llama.cpp… (1/2)");
-      await window.hrTranscribe.ensureArtifact("pack", status.packId);
+      await window.prepisovac.ensureArtifact("pack", status.packId);
     }
     if (!status.modelInstalled) {
       setLocalSummaryStatus("Stahuji jazykový model, může to trvat i desítky minut… (2/2)");
-      await window.hrTranscribe.ensureArtifact("model", status.modelId);
+      await window.prepisovac.ensureArtifact("model", status.modelId);
     }
     setLocalSummaryStatus("Hotovo — lokální shrnutí je připravené.", "success");
   } catch (err) {

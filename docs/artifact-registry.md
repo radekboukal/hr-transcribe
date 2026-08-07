@@ -1,4 +1,4 @@
-# Artifact registry — HR Transcribe
+# Artifact registry — Přepisovač
 
 > CS: [artifact-registry.cs.md](./artifact-registry.cs.md)
 

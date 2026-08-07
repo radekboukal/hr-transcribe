@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** Monorepo root (`hr-transcribe/`). */
+/** Monorepo root (`prepisovac/`). */
 export function repoRoot(fromDir = here): string {
   return path.resolve(fromDir, "../../..");
 }

@@ -3,7 +3,7 @@ description: Bump the application version and changelog with every user-visible 
 alwaysApply: true
 ---
 
-# HR Transcribe — versioning
+# Přepisovač — versioning
 
 The whole monorepo is versioned **as one product**. The leading version is
 `apps/desktop/package.json` (`version`) — Electron reads it via `app.getVersion()` (menu Soubor →
@@ -18,10 +18,10 @@ All workspace packages carry the **same** version, never their own release line.
    - **major** — breaking change of settings format, artifact registry contract or output layout
 2. Set the **same** version in every workspace package:
    - `packages/core`, `packages/artifacts`, `packages/stt` (`version`)
-   - internal dependency pins on `@hr-transcribe/*` (exact, no range) in `apps/desktop/package.json`
+   - internal dependency pins on `@prepisovac/*` (exact, no range) in `apps/desktop/package.json`
      and `packages/stt/package.json` — a stale pin breaks workspace linking
 3. Sync all of the above in `package-lock.json` — the `apps/desktop`, `packages/core`,
-   `packages/artifacts` and `packages/stt` workspace blocks (`version` + their `@hr-transcribe/*`
+   `packages/artifacts` and `packages/stt` workspace blocks (`version` + their `@prepisovac/*`
    dependency specs). Edit the entries; do not run `npm install` just for a version bump.
 4. Add the entry to `docs/changelog.md` under a heading `## <version> — <YYYY-MM-DD>`, in Czech,
    in the style of existing entries. Keep an empty `## Unreleased` heading on top for work in progress.
@@ -29,10 +29,10 @@ All workspace packages carry the **same** version, never their own release line.
    rename the `Unreleased` block to that version and open a new empty `Unreleased`.
 
 Verification: `grep -rn '"version"' package.json apps/*/package.json packages/*/package.json` must
-show one single version, and `grep -rn '@hr-transcribe/' --include=package.json .` must pin that same
+show one single version, and `grep -rn '@prepisovac/' --include=package.json .` must pin that same
 version everywhere.
 
 Skip the bump only for pure internal refactors with no user-visible effect, or when the user
 explicitly waives it. When in doubt, bump the patch version.
 
-Current version: **1.1.1**.
+Current version: **2.0.0**.

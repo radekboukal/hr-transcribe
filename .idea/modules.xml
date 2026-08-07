@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/hr-transcribe.iml" filepath="$PROJECT_DIR$/.idea/hr-transcribe.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/prepisovac.iml" filepath="$PROJECT_DIR$/.idea/prepisovac.iml" />
     </modules>
   </component>
 </project>

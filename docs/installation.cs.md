@@ -1,4 +1,4 @@
-# Instalace — HR Transcribe
+# Instalace — Přepisovač
 
 > EN: [installation.md](./installation.md)
 
@@ -7,11 +7,11 @@
 1. **Instalátor aplikace** — slim Electron balíček (NSIS/portable na Windows, DMG na macOS, AppImage na Linux). Neobsahuje whisper.cpp ani modely.
 2. **První spuštění v aplikaci** — sekce *Připravenost přepisu*: stažení nebo import runtime packu a modelu podle detekovaného HW profilu.
 
-## Postup pro HR
+## Postup instalace
 
-1. Nainstalujte aplikaci z distribuce IT (soubor z `npm run dist`, interní release, nebo [GitHub Releases](https://github.com/radekboukal/hr-transcribe/releases) u tagovaných buildů).
+1. Nainstalujte aplikaci z [GitHub Releases](https://github.com/radekboukal/prepisovac/releases), nebo si ji sestavte lokálně (`npm run dist`).
 2. Spusťte aplikaci — zkontrolujte detekovaný HW profil.
-3. V sekci připravenosti stáhněte pack + model, nebo použijte **Importovat** (ZIP z IT).
+3. V sekci připravenosti stáhněte pack + model, nebo použijte **Importovat** (ZIP ze souboru).
 4. Přetáhněte audio, zvolte jazyk, klikněte **Přepsat**.
 
 ## macOS bez Apple Developer účtu
@@ -35,8 +35,8 @@ Doporučené možnosti:
 
 | Možnost | Pro koho | Postup |
 |---------|----------|--------|
-| **A — lokální sestavení** | Mac s Node 20+ (vývojář / IT) | Klon repa, `node scripts/setup.mjs`, `npm run dist:mac -w @hr-transcribe/desktop`, spustit `.app` ze složky `apps/desktop/release/…` (bez stažení DMG z webu). |
-| **B — DMG z release + skript** | HR uživatel po stažení DMG (nebo starší release bez ad-hoc podpisu) | Po přetažení do Aplikace spusťte v Terminálu skript `mac-unsigned-install.sh` z release (nebo z repa `scripts/`), viz níže. |
+| **A — lokální sestavení** | Mac s Node 20+ (vývojář / IT) | Klon repa, `node scripts/setup.mjs`, `npm run dist:mac -w @prepisovac/desktop`, spustit `.app` ze složky `apps/desktop/release/…` (bez stažení DMG z webu). |
+| **B — DMG z release + skript** | Uživatel po stažení DMG (nebo starší release bez ad-hoc podpisu) | Po přetažení do Aplikace spusťte v Terminálu skript `mac-unsigned-install.sh` z release (nebo z repa `scripts/`), viz níže. |
 | **C — Developer ID** | Trvalé řešení pro širší distribuci | Apple Developer Program → certifikát *Developer ID Application* → doplnit secrets `CSC_LINK_MAC`, `CSC_KEY_PASSWORD_MAC`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`; workflow pak podepíše i notarizuje. |
 | **D — Windows** | Pokud Mac není nutný | Instalátor `.exe` z téhož release bez těchto omezení. |
 
@@ -52,29 +52,29 @@ Ručně to **nedělejte přes `codesign --deep --sign -`**: takový podpis je si
 Kontrola, že je bundle v pořádku:
 
 ```bash
-codesign --verify --deep --strict --verbose=2 "/Applications/HR Přepisovač.app"
-codesign --display --entitlements :- "/Applications/HR Přepisovač.app" | grep allow-jit
+codesign --verify --deep --strict --verbose=2 "/Applications/Přepisovač.app"
+codesign --display --entitlements :- "/Applications/Přepisovač.app" | grep allow-jit
 ```
 
 `codesign` je součástí Xcode Command Line Tools; pokud chybí: `xcode-select --install`.
 
 Poté aplikaci spusťte **dvojklikem**. U macOS 15 (Sequoia) a novějších už *pravé tlačítko → Otevřít* Gatekeeper neobchází — po prvním pokusu o spuštění jděte do **Nastavení systému → Soukromí a zabezpečení → Přesto otevřít**.
 
-Distribuce přes firemní MDM / kopírování z interní složky (ne prohlížeč) může karanténu nepřidat — ověřte s IT. Ad-hoc podpis je ale potřeba i tak.
+Kopírování ze sdílené složky (ne stažení prohlížečem) může karanténu nepřidat. Ad-hoc podpis je ale potřeba i tak.
 
 ## Požadavky
 
 - Není potřeba Python, CUDA toolkit, Homebrew ani Buzz.
-- Přístup na interní GitHub pro stažení artefaktů, nebo offline ZIP se stejným obsahem jako v registru.
+- Přístup na GitHub pro stažení artefaktů, nebo offline ZIP se stejným obsahem jako v registru.
 - GPU ovladače dle výrobce OS, pokud používáte GPU pack.
 
 ## Vývojáři
 
 ```bash
-cd hr-transcribe
+cd prepisovac
 node scripts/setup.mjs
 npm test
 npm run dev
 ```
 
-Zabalená aplikace používá whisper.cpp automaticky; `npm run dev` bez packů používá mock STT, nebo nastavte `HR_TRANSCRIBE_USE_WHISPER=1`.
+Zabalená aplikace používá whisper.cpp automaticky; `npm run dev` bez packů používá mock STT, nebo nastavte `PREPISOVAC_USE_WHISPER=1`.

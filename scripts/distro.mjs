@@ -3,9 +3,9 @@
  * electron-builder neumí macOS balíčky na Windows — viz https://electron.build/multi-platform-build
  *
  * Env (volitelné):
- *   HR_TRANSCRIBE_MAC_BUILD_SSH  např. user@macbook.local
- *   HR_TRANSCRIBE_MAC_REPO_PATH  cesta k hr-transcribe na Macu (default: ~/hr-transcribe)
- *   HR_TRANSCRIBE_MAC_FETCH=1    po Mac buildu stáhne apps/desktop/release/*.dmg a *.zip přes scp
+ *   PREPISOVAC_MAC_BUILD_SSH  např. user@macbook.local
+ *   PREPISOVAC_MAC_REPO_PATH  cesta k prepisovac na Macu (default: ~/prepisovac)
+ *   PREPISOVAC_MAC_FETCH=1    po Mac buildu stáhne apps/desktop/release/*.dmg a *.zip přes scp
  */
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -30,7 +30,7 @@ function run(command, args, opts = {}) {
 }
 
 function npmWorkspaceScript(script) {
-  return run("npm", ["run", script, "-w", "@hr-transcribe/desktop"]);
+  return run("npm", ["run", script, "-w", "@prepisovac/desktop"]);
 }
 
 async function buildWindows() {
@@ -39,21 +39,21 @@ async function buildWindows() {
 }
 
 async function buildMacRemote() {
-  const ssh = process.env.HR_TRANSCRIBE_MAC_BUILD_SSH?.trim();
+  const ssh = process.env.PREPISOVAC_MAC_BUILD_SSH?.trim();
   if (!ssh) {
     return false;
   }
   const macRepo =
-    process.env.HR_TRANSCRIBE_MAC_REPO_PATH?.trim() || "~/hr-transcribe";
+    process.env.PREPISOVAC_MAC_REPO_PATH?.trim() || "~/prepisovac";
   const remoteCmd = [
     `cd ${macRepo}`,
-    "&& npm run dist:mac -w @hr-transcribe/desktop",
+    "&& npm run dist:mac -w @prepisovac/desktop",
   ].join(" ");
 
   console.log(`\n[distro] macOS (SSH ${ssh})…\n`);
   await run("ssh", [ssh, remoteCmd]);
 
-  if (process.env.HR_TRANSCRIBE_MAC_FETCH === "1") {
+  if (process.env.PREPISOVAC_MAC_FETCH === "1") {
     const releaseGlob = "apps/desktop/release/*";
     const localRelease = path.join(hrRoot, "apps", "desktop", "release");
     console.log(`\n[distro] Stahuji Mac artefakty do ${localRelease}…\n`);
@@ -71,13 +71,13 @@ function printMacHint() {
 
 Možnosti:
   1) Nastavte vzdálený Mac a spusťte znovu:
-       set HR_TRANSCRIBE_MAC_BUILD_SSH=user@mac.local
+       set PREPISOVAC_MAC_BUILD_SSH=user@mac.local
        npm run distro
      (na Macu musí být stejný klon repo a Node 20+)
 
   2) Na Macu lokálně: npm run distro:mac
 
-  3) CI: hr-transcribe/.github/workflows/desktop-release.yml (matrix win + mac)
+  3) CI: prepisovac/.github/workflows/desktop-release.yml (matrix win + mac)
 `);
 }
 
@@ -88,7 +88,7 @@ const macPromise = buildMacRemote().catch((err) => {
 
 const winPromise = buildWindows();
 
-const macConfigured = Boolean(process.env.HR_TRANSCRIBE_MAC_BUILD_SSH?.trim());
+const macConfigured = Boolean(process.env.PREPISOVAC_MAC_BUILD_SSH?.trim());
 
 try {
   if (macConfigured) {

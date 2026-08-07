@@ -1,20 +1,20 @@
-# Architecture — HR Transcribe
+# Architecture — Přepisovač
 
 > CS: [architecture.cs.md](./architecture.cs.md)
 
 ## Purpose
 
-Offline interview transcription for HR. Audio stays on the device; optional summarization of the **transcript** happens in uuAiChat.
+Offline transcription of recordings to text. Audio stays on the device; the **transcript** is summarized locally (llama.cpp) or by pasting the text into any AI chat.
 
 ## Context
 
 ```
 [Audio file] → [Electron app] → [Extension validation + optional probe]
      → [HW detect + JSON profile]
-     → [Runtime pack + model + ffmpeg from internal GitHub]
+     → [Runtime pack + model + ffmpeg from GitHub Releases]
      → [whisper.cpp] → [TXT next to input audio]
      → (on failure) [ffmpeg → WAV in cache] → [whisper] → [TXT next to original recording]
-     → [User pastes into uuAiChat with prompt pack]
+     → [Local summary, or paste into an AI chat with the prompt pack]
 ```
 
 ## Containers
@@ -27,8 +27,8 @@ Offline interview transcription for HR. Audio stays on the device; optional summ
 ## Security boundary
 
 - STT: local only.
-- Network: only approved artifact registry (internal GitHub) or offline import.
-- uuAiChat: transcript text only (approved).
+- Network: only the artifact registry (GitHub Releases) or offline import.
+- External AI chat: transcript text only, never audio.
 
 ## Extensibility
 

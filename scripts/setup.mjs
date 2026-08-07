@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Dev setup: Node version check, npm install, Electron binary.
- * Usage: node scripts/setup.mjs   (from hr-transcribe/)
+ * Usage: node scripts/setup.mjs   (from prepisovac/)
  */
 import { execSync } from "node:child_process";
 import fs from "node:fs";

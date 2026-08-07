@@ -1,4 +1,4 @@
-# Registry artefaktů — HR Transcribe
+# Registry artefaktů — Přepisovač
 
 > EN: [artifact-registry.md](./artifact-registry.md)
 

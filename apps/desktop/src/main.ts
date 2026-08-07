@@ -23,7 +23,7 @@ import {
   validateAudioInputAsync,
   validateAudioInputSync,
   type TranscribeProgress,
-} from "@hr-transcribe/core";
+} from "@prepisovac/core";
 
 import {
 
@@ -41,7 +41,7 @@ import {
 
   type ArtifactLogger,
 
-} from "@hr-transcribe/artifacts";
+} from "@prepisovac/artifacts";
 
 import {
   AUDIO_NORMALIZATION_OPTIONS,
@@ -56,9 +56,9 @@ import {
   isLocalSummarySupported,
   llamaBinaryNames,
   resolveLlamaPackChain,
-} from "@hr-transcribe/core";
+} from "@prepisovac/core";
 
-import { MockSttBackend, WhisperCppBackend } from "@hr-transcribe/stt";
+import { MockSttBackend, WhisperCppBackend } from "@prepisovac/stt";
 
 import { resolveAppRoot } from "./appPaths.js";
 
@@ -90,7 +90,12 @@ import {
   type AppSettings,
   type WhisperThreadsMode,
 } from "./userSettings.js";
-import { getAppAboutInfo, type BackendModeLabel } from "./appInfo.js";
+import {
+  getAppAboutInfo,
+  PRODUCT_NAME,
+  PROJECT_URL,
+  type BackendModeLabel,
+} from "./appInfo.js";
 import { resolveAppWindowIcon } from "./appIcon.js";
 
 
@@ -120,6 +125,10 @@ function configPath(...parts: string[]): string {
 }
 
 
+
+// Must run before the first app.getPath("userData") — Electron derives that path
+// from the app name, and an ASCII name keeps whisper.cpp argv free of diacritics.
+app.setName("Prepisovac");
 
 function userDataDir(): string {
 
@@ -155,7 +164,7 @@ function getBackend() {
 
     isPackaged: app.isPackaged,
 
-    useWhisperEnv: process.env.HR_TRANSCRIBE_USE_WHISPER === "1",
+    useWhisperEnv: process.env.PREPISOVAC_USE_WHISPER === "1",
 
   });
 
@@ -177,7 +186,7 @@ function backendModeLabel(): BackendModeLabel {
 
     isPackaged: app.isPackaged,
 
-    useWhisperEnv: process.env.HR_TRANSCRIBE_USE_WHISPER === "1",
+    useWhisperEnv: process.env.PREPISOVAC_USE_WHISPER === "1",
 
   });
 
@@ -408,7 +417,7 @@ function openSettingsWindow(): void {
 
     modal: Boolean(parent),
 
-    title: "Konfigurace — HR Přepisovač",
+    title: `Konfigurace — ${PRODUCT_NAME}`,
 
     ...browserWindowIconOptions(),
 
@@ -464,7 +473,7 @@ function openSpeakersWindow(): void {
 
     modal: Boolean(parent),
 
-    title: "Rozpoznávání mluvčích — HR Přepisovač",
+    title: `Rozpoznávání mluvčích — ${PRODUCT_NAME}`,
 
     ...browserWindowIconOptions(),
 
@@ -520,7 +529,7 @@ function openLogWindow(): void {
 
     modal: Boolean(parent),
 
-    title: "Diagnostický log — HR Přepisovač",
+    title: `Diagnostický log — ${PRODUCT_NAME}`,
 
     ...browserWindowIconOptions(),
 
@@ -598,7 +607,7 @@ function openAboutWindow(): void {
     minHeight: 400,
     parent,
     modal: Boolean(parent),
-    title: "O aplikaci — HR Přepisovač",
+    title: `O aplikaci — ${PRODUCT_NAME}`,
     ...browserWindowIconOptions(),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -1669,6 +1678,13 @@ app.whenReady().then(() => {
   });
 
 
+
+  ipcMain.handle("shell:openExternal", async (_evt, url: string) => {
+    // Only the project link is opened from the renderer; anything else is a bug.
+    if (url !== PROJECT_URL) return { ok: false, error: "Nepovolený odkaz." };
+    await shell.openExternal(url);
+    return { ok: true };
+  });
 
   ipcMain.handle("shell:openPath", async (_evt, filePath: string) => {
 

@@ -1,21 +1,29 @@
 async function init() {
-  if (!window.hrTranscribe?.getAboutInfo) return;
-  const info = await window.hrTranscribe.getAboutInfo();
+  if (!window.prepisovac?.getAboutInfo) return;
+  const info = await window.prepisovac.getAboutInfo();
   const title = document.getElementById("about-title");
   const version = document.getElementById("about-version");
   const description = document.getElementById("about-description");
   const dl = document.getElementById("about-details");
   const copyright = document.getElementById("about-copyright");
   const support = document.getElementById("about-support");
+  const projectLink = document.getElementById("about-project-link");
 
   if (title) title.textContent = info.productName;
   if (version) version.textContent = `Verze ${info.version}`;
   if (description) description.textContent = info.description;
 
+  if (projectLink) {
+    projectLink.textContent = info.projectUrl;
+    projectLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      void window.prepisovac.openExternal(info.projectUrl);
+    });
+  }
+
   if (dl) {
     const rows = [
       ["Tvůrce", info.author],
-      ["Vydavatel", info.publisher],
       ["Režim přepisu", info.backendMode],
       ["Electron", info.electronVersion],
       ["Platforma", `${info.platform} / ${info.arch}`],

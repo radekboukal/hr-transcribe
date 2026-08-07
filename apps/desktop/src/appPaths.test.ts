@@ -6,24 +6,16 @@ import { findAppRootWithConfig } from "./appPaths.logic.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("findAppRootWithConfig", () => {
-  it("finds hr-transcribe root from desktop dist", () => {
+  it("finds prepisovac root from desktop dist", () => {
     const distDir = path.resolve(__dirname, "..", "dist");
     const root = findAppRootWithConfig(distDir);
     expect(path.join(root, "config", "profiles")).toMatch(/config[\\/]profiles$/);
   });
 
-  it("finds hr-transcribe root from node_modules desktop path", () => {
-    const nmDist = path.resolve(
-      __dirname,
-      "..",
-      "..",
-      "..",
-      "node_modules",
-      "@hr-transcribe",
-      "desktop",
-      "dist"
-    );
+  it("finds prepisovac root from node_modules desktop path", () => {
+    const repoRoot = path.resolve(__dirname, "..", "..", "..");
+    const nmDist = path.join(repoRoot, "node_modules", "@prepisovac", "desktop", "dist");
     const root = findAppRootWithConfig(nmDist);
-    expect(root).toMatch(/hr-transcribe$/);
+    expect(root).toBe(repoRoot);
   });
 });

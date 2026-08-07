@@ -1,12 +1,12 @@
-# Developer setup — HR Transcribe
+# Developer setup — Přepisovač
 
 > CS: [developer-setup.cs.md](./developer-setup.cs.md)
 
 ## Prerequisites
 
 - Node.js **20+** (LTS)
-- Access to internal GitHub for runtime packs (or offline ZIP import)
-- For real whisper.cpp runs: set `HR_TRANSCRIBE_USE_WHISPER=1` when starting the desktop app
+- Access to GitHub for runtime packs (or offline ZIP import)
+- For real whisper.cpp runs: set `PREPISOVAC_USE_WHISPER=1` when starting the desktop app
 - If `Electron failed to install correctly` appears after `npm install`, run: `node node_modules/electron/install.js` (also runs via root `postinstall` unless `ignore-scripts=true` in `.npmrc`)
 
 ### npm and lockfile
@@ -25,14 +25,14 @@ node node_modules/electron/install.js
 ## Run from source
 
 ```bash
-cd hr-transcribe
+cd prepisovac
 node scripts/setup.mjs
 npm test
 npm run build
 npm run dev
 ```
 
-By default `npm run dev` uses a **mock** STT backend (no packs required). Set `HR_TRANSCRIBE_USE_WHISPER=1` to use whisper.cpp after importing packs. The **packaged** app always uses whisper.cpp.
+By default `npm run dev` uses a **mock** STT backend (no packs required). Set `PREPISOVAC_USE_WHISPER=1` to use whisper.cpp after importing packs. The **packaged** app always uses whisper.cpp.
 
 _Status: MVP implemented._
 
@@ -42,8 +42,8 @@ _Status: MVP implemented._
 |-----------|---------|--------|
 | Quick Windows build on your PC | `npm run distro:win` or `distro:host` (Windows) | NSIS + portable `.exe` in `apps/desktop/release/` |
 | Mac-only on a Mac | `npm run distro:mac` / `distro:host` (macOS) | DMG `arm64` + `x64` |
-| Win + Mac from Windows, Mac on LAN | `npm run distro` + `HR_TRANSCRIBE_MAC_BUILD_SSH` | Win local, Mac over SSH ([scripts/distro.mjs](../scripts/distro.mjs)) |
-| **Win + Mac without a Mac** | GitHub Actions (below) | Artifacts or [GitHub Releases](https://github.com/radekboukal/hr-transcribe/releases) |
+| Win + Mac from Windows, Mac on LAN | `npm run distro` + `PREPISOVAC_MAC_BUILD_SSH` | Win local, Mac over SSH ([scripts/distro.mjs](../scripts/distro.mjs)) |
+| **Win + Mac without a Mac** | GitHub Actions (below) | Artifacts or [GitHub Releases](https://github.com/radekboukal/prepisovac/releases) |
 | UI development | `npm run dev` | no installer |
 
 electron-builder **cannot** build macOS packages on Windows (`--mac` on Windows fails).
@@ -51,9 +51,9 @@ electron-builder **cannot** build macOS packages on Windows (`--mac` on Windows 
 ### Local: Windows + Mac over SSH
 
 ```powershell
-$env:HR_TRANSCRIBE_MAC_BUILD_SSH = "user@your-mac.local"
-$env:HR_TRANSCRIBE_MAC_REPO_PATH = "~/projects/hr-transcribe"   # optional
-$env:HR_TRANSCRIBE_MAC_FETCH = "1"   # optional: copy DMG/ZIP into release/
+$env:PREPISOVAC_MAC_BUILD_SSH = "user@your-mac.local"
+$env:PREPISOVAC_MAC_REPO_PATH = "~/projects/prepisovac"   # optional
+$env:PREPISOVAC_MAC_FETCH = "1"   # optional: copy DMG/ZIP into release/
 npm run distro
 ```
 
@@ -61,7 +61,7 @@ The Mac needs the same clone and `npm ci`.
 
 ### GitHub Actions
 
-Repository: [github.com/radekboukal/hr-transcribe](https://github.com/radekboukal/hr-transcribe)
+Repository: [github.com/radekboukal/prepisovac](https://github.com/radekboukal/prepisovac)
 
 | Workflow | File | Purpose |
 |----------|------|---------|
@@ -73,7 +73,7 @@ The workflow runs `npm ci` against npmjs.org, then `node node_modules/electron/i
 
 The desktop release job runs `npm run verify:package` in `apps/desktop` after `electron-builder` to ensure packaged renderer CSS is present and inlined into HTML (guards against broken modal layout).
 
-Do **not** enable `asarUnpack` for renderer (or other) paths while packaging npm workspaces: `@hr-transcribe/*` resolve to `packages/*` outside `apps/desktop`, and electron-builder’s ASAR unpack filter throws (`… must be under apps/desktop`). Rely on inlined CSS instead ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
+Do **not** enable `asarUnpack` for renderer (or other) paths while packaging npm workspaces: `@prepisovac/*` resolve to `packages/*` outside `apps/desktop`, and electron-builder’s ASAR unpack filter throws (`… must be under apps/desktop`). Rely on inlined CSS instead ([`electron-builder.config.cjs`](../apps/desktop/electron-builder.config.cjs)).
 
 #### Official release (GitHub Releases)
 
@@ -86,7 +86,7 @@ Published files: NSIS + portable `.exe`, `.dmg` / `.zip` for `arm64` and `x64`, 
 
 #### Manual build (artifacts only)
 
-1. **Actions** → *HR Transcribe desktop release* → **Run workflow** (any branch).
+1. **Actions** → *Přepisovač desktop release* → **Run workflow** (any branch).
 2. Leave **publish** unchecked (default) — download artifacts when finished:
    - `desktop-win` — Setup + portable `.exe`
    - `desktop-mac` — DMG for Apple Silicon and Intel
@@ -119,14 +119,14 @@ Without signing and notarization, macOS often reports the app as **“damaged”
 After downloading the DMG:
 
 ```bash
-spctl -a -vv -t install "/path/to/HR Přepisovač.app"
-codesign -dv --verbose=4 "/path/to/HR Přepisovač.app"
+spctl -a -vv -t install "/path/to/Přepisovač.app"
+codesign -dv --verbose=4 "/path/to/Přepisovač.app"
 ```
 
 Expect `source=Notarized Developer ID` and a successful `spctl`.
 
-**Temporary workaround without a certificate (testing only):** after mounting the DMG, run `xattr -cr "/Applications/HR Přepisovač.app"` then first launch via right-click → Open. Not for end users.
+**Temporary workaround without a certificate (testing only):** after mounting the DMG, run `xattr -cr "/Applications/Přepisovač.app"` then first launch via right-click → Open. Not for end users.
 
-If secrets are unset, builds remain unsigned (internal testing).
+If secrets are unset, builds remain unsigned (local testing).
 
 Whisper runtime packs are **not** bundled in the installer — users download them in the app (see [installation.md](./installation.md)).

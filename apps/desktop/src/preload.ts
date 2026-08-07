@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 
-contextBridge.exposeInMainWorld("hrTranscribe", {
+contextBridge.exposeInMainWorld("prepisovac", {
   getAppMeta: () => ipcRenderer.invoke("app:meta"),
   getHardware: (profileOverrideId?: string) =>
     ipcRenderer.invoke("hw:get", profileOverrideId),
@@ -40,6 +40,8 @@ contextBridge.exposeInMainWorld("hrTranscribe", {
     }>,
   openPath: (filePath: string) =>
     ipcRenderer.invoke("shell:openPath", filePath) as Promise<{ ok: boolean; error?: string }>,
+  openExternal: (url: string) =>
+    ipcRenderer.invoke("shell:openExternal", url) as Promise<{ ok: boolean; error?: string }>,
   getSettings: () => ipcRenderer.invoke("settings:get"),
   setSettings: (input: Partial<AppSettingsDto>) =>
     ipcRenderer.invoke("settings:set", input),
@@ -192,6 +194,7 @@ export type AppAboutInfo = {
   description: string;
   copyright: string;
   supportHint: string;
+  projectUrl: string;
   appId: string;
   isPackaged: boolean;
   platform: string;
@@ -233,7 +236,7 @@ export type HardwareInfoResponse = {
   threadsMode: "auto" | "manual";
 };
 
-export type HrTranscribeApi = {
+export type PrepisovacApi = {
   getAppMeta: () => Promise<{ backendMode: "whisper" | "mock"; isPackaged: boolean }>;
   getHardware: (profileOverrideId?: string) => Promise<HardwareInfoResponse>;
   listProfiles: () => Promise<{ id: string }[]>;
@@ -260,6 +263,7 @@ export type HrTranscribeApi = {
   copyToClipboard: (text: string) => Promise<boolean>;
   showInFolder: (filePath: string) => Promise<{ ok: boolean; error?: string }>;
   openPath: (filePath: string) => Promise<{ ok: boolean; error?: string }>;
+  openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
   getSettings: () => Promise<AppSettingsDto>;
   setSettings: (input: Partial<AppSettingsDto>) => Promise<AppSettingsDto>;
   listQueue: () => Promise<QueueSnapshotDto>;
@@ -297,6 +301,6 @@ export type HrTranscribeApi = {
 
 declare global {
   interface Window {
-    hrTranscribe: HrTranscribeApi;
+    prepisovac: PrepisovacApi;
   }
 }

@@ -29,7 +29,7 @@ if (!asarPath) {
   process.exit(1);
 }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-transcribe-verify-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "prepisovac-verify-"));
 try {
   asar.extractAll(asarPath, tmp);
 

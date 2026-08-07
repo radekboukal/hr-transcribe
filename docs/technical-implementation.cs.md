@@ -1,16 +1,16 @@
-# Technická implementace — HR Transcribe
+# Technická implementace — Přepisovač
 
 > EN: [technical-implementation.md](./technical-implementation.md)
 
 ## Struktura repa
 
-Viz design spec a `README.md`. Složky pod `hr-transcribe/`.
+Viz design spec a `README.md`. Složky pod `prepisovac/`.
 
 ## STT adapter
 
 `SttBackend.ensureReady` / `transcribe` — default `WhisperCppBackend` spouští CLI z side-loadovaného runtime packu.
 
-Volitelný `AbortSignal` v `TranscribeOptions` ukončí běžící whisper proces (`child.kill()`). Desktop: IPC `job:cancel`, `TranscribeCancelledError` v `@hr-transcribe/core`.
+Volitelný `AbortSignal` v `TranscribeOptions` ukončí běžící whisper proces (`child.kill()`). Desktop: IPC `job:cancel`, `TranscribeCancelledError` v `@prepisovac/core`.
 
 ## Profily
 

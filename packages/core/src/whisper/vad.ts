@@ -2,7 +2,7 @@
  * Silero VAD for whisper.cpp (`--vad`). Speech detection runs before transcription and
  * removes silence, which is where whisper both wastes time and hallucinates.
  *
- * Defaults are tuned for interview speech rather than whisper.cpp's own defaults:
+ * Defaults are tuned for conversational speech rather than whisper.cpp's own defaults:
  * a lower threshold keeps quiet answers, a longer silence window avoids fragmenting
  * natural pauses, and a wider pad protects word onsets.
  */

@@ -8,7 +8,7 @@ import {
   normalizeWhisperDecodeMode,
   type AudioNormalization,
   type WhisperDecodeMode,
-} from "@hr-transcribe/core";
+} from "@prepisovac/core";
 
 export type WhisperThreadsMode = "auto" | "manual";
 

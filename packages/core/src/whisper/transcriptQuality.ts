@@ -20,7 +20,7 @@ export interface TranscriptQualityResult {
 /** Below this audio length the character-rate check is meaningless. */
 const MIN_DURATION_FOR_RATE_SEC = 120;
 
-/** Czech interview speech runs 10–16 chars/s; anything under this is not a transcript. */
+/** Czech conversational speech runs 10–16 chars/s; anything under this is not a transcript. */
 const MIN_CHARS_PER_SECOND = 1.0;
 
 const MIN_LINES_FOR_CONSECUTIVE_CHECK = 8;

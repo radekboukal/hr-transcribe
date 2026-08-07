@@ -1,16 +1,16 @@
-# Technical implementation — HR Transcribe
+# Technical implementation — Přepisovač
 
 > CS: [technical-implementation.cs.md](./technical-implementation.cs.md)
 
 ## Repo layout
 
-See design spec and `README.md`. Monorepo-style folders under `hr-transcribe/`.
+See design spec and `README.md`. Monorepo-style folders under `prepisovac/`.
 
 ## STT adapter
 
 `SttBackend.ensureReady` / `transcribe` — default `WhisperCppBackend` spawns CLI from a side-loaded runtime pack.
 
-Optional `AbortSignal` on `TranscribeOptions` stops the running whisper child (`child.kill()`). Desktop exposes IPC `job:cancel`; cancellations use `TranscribeCancelledError` from `@hr-transcribe/core`.
+Optional `AbortSignal` on `TranscribeOptions` stops the running whisper child (`child.kill()`). Desktop exposes IPC `job:cancel`; cancellations use `TranscribeCancelledError` from `@prepisovac/core`.
 
 ## Profiles
 

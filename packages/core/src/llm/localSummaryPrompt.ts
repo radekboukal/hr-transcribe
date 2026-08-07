@@ -9,46 +9,46 @@ import type { LanguageCode } from "../types.js";
 /** Transcript budget before chunking; roughly 8k tokens of Czech at a 4k context reserve. */
 export const MAX_LOCAL_SUMMARY_TRANSCRIPT_CHARS = 24_000;
 
-const INSTRUCTIONS_CS = `Jsi asistent personalisty. Dostaneš přepis pracovního pohovoru.
+const INSTRUCTIONS_CS = `Jsi asistent pro zpracování přepisů. Dostaneš přepis nahrávky.
 Napiš strukturované shrnutí v češtině podle této osnovy:
 
 ## Shrnutí
-Tři až pět vět o průběhu pohovoru.
+Tři až pět vět o tom, o čem nahrávka byla.
 
-## Zkušenosti a dovednosti
-Odrážky s tím, co uchazeč doložil.
+## Hlavní body
+Odrážky s tím, co v nahrávce zaznělo jako podstatné.
 
-## Motivace a očekávání
-Odrážky — důvody změny, očekávaná mzda, termín nástupu, forma práce.
+## Rozhodnutí a úkoly
+Odrážky — na čem se mluvčí shodli, kdo co má udělat a do kdy.
 
 ## Otevřené otázky
-Co v pohovoru nezaznělo nebo zůstalo nejasné.
+Co zůstalo nedořešené nebo nejasné.
 
 Pravidla:
 - Vycházej výhradně z přepisu. Nic si nedomýšlej.
 - Když informace v přepisu není, napiš „neuvedeno".
-- Nehodnoť uchazeče, jen shrnuj, co zaznělo.
+- Nehodnoť mluvčí, jen shrnuj, co zaznělo.
 - Odpověz pouze shrnutím, bez úvodní a závěrečné věty.`;
 
-const INSTRUCTIONS_EN = `You are a recruiting assistant. You will receive a job interview transcript.
+const INSTRUCTIONS_EN = `You are a transcript processing assistant. You will receive a transcript of a recording.
 Write a structured summary in English using this outline:
 
 ## Summary
-Three to five sentences about how the interview went.
+Three to five sentences about what the recording was about.
 
-## Experience and skills
-Bullet points of what the candidate demonstrated.
+## Key points
+Bullet points of what was said that matters.
 
-## Motivation and expectations
-Bullet points — reasons for changing jobs, expected salary, start date, work arrangement.
+## Decisions and action items
+Bullet points — what the speakers agreed on, who does what and by when.
 
 ## Open questions
-What was not covered or stayed unclear.
+What stayed unresolved or unclear.
 
 Rules:
 - Use only the transcript. Do not invent anything.
 - Write "not stated" when the transcript does not contain the information.
-- Do not evaluate the candidate, only summarise what was said.
+- Do not evaluate the speakers, only summarise what was said.
 - Reply with the summary only, no preamble or closing remarks.`;
 
 export function localSummaryInstructions(language: LanguageCode): string {
@@ -58,7 +58,7 @@ export function localSummaryInstructions(language: LanguageCode): string {
 export interface BuildLocalSummaryPromptInput {
   transcript: string;
   language: LanguageCode;
-  /** Optional context from the UI (candidate name, role). */
+  /** Optional context from the UI (speaker names, topic). */
   templateSection?: string;
   maxTranscriptChars?: number;
 }
@@ -81,10 +81,10 @@ export function buildLocalSummaryPrompt(
   const body = truncated ? `${transcript.slice(0, limit).trimEnd()}\n[…]` : transcript;
 
   const context = input.templateSection?.trim();
-  const contextBlock = context ? `\n\nKontext od personalisty:\n${context}` : "";
+  const contextBlock = context ? `\n\nKontext od uživatele:\n${context}` : "";
 
   return {
-    text: `${localSummaryInstructions(input.language)}${contextBlock}\n\nPřepis pohovoru:\n"""\n${body}\n"""`,
+    text: `${localSummaryInstructions(input.language)}${contextBlock}\n\nPřepis nahrávky:\n"""\n${body}\n"""`,
     truncated,
   };
 }

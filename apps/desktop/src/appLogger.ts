@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const LOG_DIR = "logs";
-const LOG_FILE = "hr-transcribe.log";
+const LOG_FILE = "prepisovac.log";
 const MAX_READ_BYTES = 512 * 1024;
 
 let logFilePath: string | null = null;

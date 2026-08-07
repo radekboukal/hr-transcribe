@@ -1,20 +1,20 @@
-# Architektura — HR Transcribe
+# Architektura — Přepisovač
 
 > EN: [architecture.md](./architecture.md)
 
 ## Účel
 
-Offline přepis pohovorů pro HR. Audio zůstává na zařízení; volitelný souhrn **přepisu** probíhá v uuAiChat.
+Offline přepis nahrávek do textu. Audio zůstává na zařízení; souhrn **přepisu** se dělá lokálně (llama.cpp), nebo vložením textu do libovolného AI chatu.
 
 ## Kontext
 
 ```
 [Audio] → [Electron app] → [Validace přípony + volitelný probe]
      → [Detekce HW + JSON profil]
-     → [Runtime pack + model + ffmpeg z interního GitHubu]
+     → [Runtime pack + model + ffmpeg z GitHub Releases]
      → [whisper.cpp] → [TXT vedle vstupního audia]
      → (při selhání) [ffmpeg → WAV v cache] → [whisper] → [TXT vedle původní nahrávky]
-     → [Uživatel vloží do uuAiChat s prompt packem]
+     → [Lokální shrnutí, nebo vložení do AI chatu s prompt packem]
 ```
 
 ## Kontejnery
@@ -27,8 +27,8 @@ Offline přepis pohovorů pro HR. Audio zůstává na zařízení; volitelný so
 ## Bezpečnostní hranice
 
 - STT: pouze lokálně.
-- Síť: jen schválený registry (interní GitHub) nebo offline import.
-- uuAiChat: pouze text přepisu (schváleno).
+- Síť: jen registry artefaktů (GitHub Releases) nebo offline import.
+- Externí AI chat: pouze text přepisu, nikdy audio.
 
 ## Rozšiřitelnost
 

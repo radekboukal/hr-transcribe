@@ -9,7 +9,7 @@ import {
 import path from "node:path";
 
 const baseRegistry: Registry = {
-  baseUrl: "https://github.com/acme/hr-transcribe-artifacts",
+  baseUrl: "https://github.com/acme/prepisovac-artifacts",
   source: "internal-github-releases",
   publicFallbackEnabled: false,
   packs: {},
@@ -30,7 +30,7 @@ describe("isRegistryMirrorConfigured", () => {
     expect(
       isRegistryMirrorConfigured({
         ...baseRegistry,
-        baseUrl: "https://github.com/YOUR_GITHUB_USER/hr-transcribe-artifacts",
+        baseUrl: "https://github.com/YOUR_GITHUB_USER/prepisovac-artifacts",
       })
     ).toBe(false);
   });
@@ -44,7 +44,7 @@ describe("artifactDownloadCandidates", () => {
   it("orders mirror before upstream when mirror is configured", () => {
     const urls = artifactDownloadCandidates(baseRegistry, entry);
     expect(urls).toEqual([
-      "https://github.com/acme/hr-transcribe-artifacts/releases/download/runtime-v1/whisper-win-x64-cpu.zip",
+      "https://github.com/acme/prepisovac-artifacts/releases/download/runtime-v1/whisper-win-x64-cpu.zip",
       entry.upstream!.url,
     ]);
   });
@@ -53,7 +53,7 @@ describe("artifactDownloadCandidates", () => {
     const urls = artifactDownloadCandidates(
       {
         ...baseRegistry,
-        baseUrl: "https://github.com/YOUR_GITHUB_USER/hr-transcribe-artifacts",
+        baseUrl: "https://github.com/YOUR_GITHUB_USER/prepisovac-artifacts",
       },
       entry
     );
@@ -77,7 +77,7 @@ describe("artifactDownloadCandidates", () => {
     const urls = artifactDownloadCandidates(
       {
         ...registry,
-        baseUrl: "https://github.com/YOUR_GITHUB_USER/hr-transcribe-artifacts",
+        baseUrl: "https://github.com/YOUR_GITHUB_USER/prepisovac-artifacts",
       },
       pack
     );

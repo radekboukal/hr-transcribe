@@ -4,7 +4,7 @@
 >
 > Platí tedy oproti textu níže: podepisovat **s entitlements**, **zvnějšku dovnitř** (nejdřív vnořený kód od nejhlubšího, pak bundle) a **nikdy `--deep`** — ani v `afterPack` hooku, ani v `mac-unsigned-install.sh`, ani v dokumentaci. `--options runtime` je v ad-hoc cestě zapnutý; s výše uvedenými entitlements nic neomezuje a odpovídá Developer ID buildu. Sekce 5 („Nezapínej `hardenedRuntime`“) se tím ruší — problém byla absence entitlements, ne hardened runtime. Build i CI teď ověřují přítomnost `allow-jit` v podpisu.
 
-**Repo:** `hr-transcribe` (lokálně `C:\work\GIT\AI\hr-transcribe`)
+**Repo:** `prepisovac` (lokálně `C:\work\GIT\AI\prepisovac`)
 **Branch:** vytvoř `fix/macos-adhoc-codesign` z `main`
 **Rozsah:** 5 souborů, žádná změna runtime kódu aplikace
 **Platforma pro test:** macOS runner v CI (na Windows/Linuxu je změna no-op)
@@ -15,13 +15,13 @@
 
 Uživatel stáhne DMG z GitHub Releases (v1.0.1) a macOS hlásí:
 
-> Aplikace „HR Přepisovač.app“ je poškozena a nelze ji otevřít. Položka by měla být přesunuta do koše.
+> Aplikace „Přepisovač.app“ je poškozena a nelze ji otevřít. Položka by měla být přesunuta do koše.
 
 V **Nastavení systému → Soukromí a zabezpečení** se u aplikace **neobjeví** tlačítko *Přesto otevřít*, takže uživatel nemá jak blokaci obejít. Stávající `scripts/mac-unsigned-install.sh` (jen `xattr -cr`) problém neřeší.
 
 ## 2. Diagnóza — přečti, než začneš měnit kód
 
-Předpřipravený Electron `.app` je od Electronu podepsaný ad-hoc. Jakmile ho electron-builder přejmenuje (`Electron.app` → `HR Přepisovač.app`), přepíše `Info.plist` a vloží `app.asar`, přestane code directory hash odpovídat → podpis je **NEPLATNÝ**.
+Předpřipravený Electron `.app` je od Electronu podepsaný ad-hoc. Jakmile ho electron-builder přejmenuje (`Electron.app` → `Přepisovač.app`), přepíše `Info.plist` a vloží `app.asar`, přestane code directory hash odpovídat → podpis je **NEPLATNÝ**.
 
 macOS má dvě různé hlášky a je zásadní je nepomíchat:
 
@@ -41,7 +41,7 @@ Dva důsledky, které vysvětlují, proč dosavadní workaround nefungoval:
 
 ## 3. Stav — co už je hotové
 
-Čtyři z pěti souborů jsou už zapsané v `C:\work\GIT\AI\hr-transcribe` (necommitnuté). Ověř `git status` / `git diff`:
+Čtyři z pěti souborů jsou už zapsané v `C:\work\GIT\AI\prepisovac` (necommitnuté). Ověř `git status` / `git diff`:
 
 | Soubor | Stav |
 |---|---|
@@ -198,9 +198,9 @@ Hook se dá otestovat bez macOS — podstrč falešný `codesign` do PATH, vyrob
 Reálné (jen macOS / CI):
 
 ```bash
-npm run dist:mac -w @hr-transcribe/desktop
-codesign --verify --strict --verbose=2 "apps/desktop/release/mac-arm64/HR Přepisovač.app"
-codesign --display --verbose=2 "apps/desktop/release/mac-arm64/HR Přepisovač.app"   # čekej: Signature=adhoc
+npm run dist:mac -w @prepisovac/desktop
+codesign --verify --strict --verbose=2 "apps/desktop/release/mac-arm64/Přepisovač.app"
+codesign --display --verbose=2 "apps/desktop/release/mac-arm64/Přepisovač.app"   # čekej: Signature=adhoc
 ```
 
 ## 7. Akceptační kritéria

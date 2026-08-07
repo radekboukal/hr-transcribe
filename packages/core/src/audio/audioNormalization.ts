@@ -1,6 +1,6 @@
 /**
  * Loudness normalization applied while transcoding to whisper's 16 kHz mono WAV.
- * Interview recordings from phones, Teams or handheld recorders routinely sit
+ * Recordings from phones, Teams or handheld recorders routinely sit
  * 15–20 dB below optimum, which measurably degrades whisper accuracy.
  */
 

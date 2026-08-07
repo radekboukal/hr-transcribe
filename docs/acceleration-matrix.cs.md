@@ -18,7 +18,7 @@ takže chybějící GPU pack způsobí degradaci, ne chybu (`resolvePackChainFor
 
 Balíčky označené *Nutno sestavit* mají v [`config/registry.json`](../config/registry.json)
 `sha256: REPLACE_AFTER_BUILD`; sestavte je podle
-[`scripts/build-whisper-pack.md`](../scripts/build-whisper-pack.md) a nahrajte na interní mirror.
+[`scripts/build-whisper-pack.md`](../scripts/build-whisper-pack.md) a nahrajte na mirror.
 Do té doby profily běží na další položce řetězu a okno Konfigurace u položky *Přepisovací
 nástroj* náhradu vypíše.
 

@@ -1,6 +1,14 @@
-# Changelog — HR Transcribe
+# Changelog — Přepisovač
 
 ## Unreleased
+
+## 2.0.0 — 2026-08-07
+
+- **Přejmenování z „HR Přepisovač“ na „Přepisovač“.** Aplikace už není vázaná na HR — slouží k přepisu libovolných nahrávek do textu s možností shrnutí. Přejmenováno napříč repem: npm scope `@hr-transcribe/*` → `@prepisovac/*`, appId `com.unicorn.hr-transcribe` → `com.radekboukal.prepisovac`, preload bridge `window.hrTranscribe` → `window.prepisovac`, proměnná prostředí `HR_TRANSCRIBE_USE_WHISPER` → `PREPISOVAC_USE_WHISPER`, log `hr-transcribe.log` → `prepisovac.log`, GitHub projekt `radekboukal/prepisovac`.
+- **Změna složky s daty.** Electron název aplikace je nově `Prepisovac` (`app.setName`), takže data jsou v `%APPDATA%\Prepisovac` (dřív `%APPDATA%\@hr-transcribe\desktop`), na macOS `~/Library/Application Support/Prepisovac`. Nastavení ani stažené packy a modely se **nepřenesou samy** — po instalaci buď stáhněte znovu, nebo obsah staré složky zkopírujte do nové. Název je záměrně bez diakritiky, aby cesty předávané whisper.cpp zůstaly ASCII.
+- **Nová ikona** — vlna zvuku přecházející v řádky textu. Generuje se skriptem `apps/desktop/build/make-icon.mjs` (bez závislostí), takže je reprodukovatelná.
+- **O aplikaci**: autor Radek Boukal a odkaz na GitHub projekt; odstraněny odkazy na Unicorn / Unicorn Software Factory a hlášku „kontaktujte IT“ nahradilo nahlášení issue na GitHubu. Odkaz se otevírá přes nový IPC `shell:openExternal`, který přijme jen adresu projektu.
+- **Neutrální texty a prompty**: úvodní prompt pro whisper i prompt pro shrnutí (lokální i v `prompts/`) už nepopisují pracovní pohovor, ale obecnou nahrávku. Osnova shrnutí je nově Shrnutí / Hlavní body / Rozhodnutí a úkoly / Otevřené otázky. Slovník vlastních jmen, popisky v Konfiguraci a dokumentace CS+EN přeformulovány stejným směrem; odkazy na uuAiChat nahrazeny obecným „AI chat“ a „interní GitHub“ obyčejným GitHubem.
 
 ## 1.1.1 — 2026-08-07
 
@@ -24,7 +32,7 @@
 - macOS desktop release: ad-hoc `codesign` po zabalení (`afterPack` v `electron-builder.config.cjs`) — platný podpis místo neplatného po přebalení Electronu; Gatekeeper pak nabídne *Přesto otevřít* místo „aplikace je poškozena“.
 - Desktop release workflow: CI krok `Verify macOS signature` (`codesign --verify --strict`); release text s postupem přes Nastavení → Soukromí a zabezpečení.
 - macOS bez Apple Developer: `mac-unsigned-install.sh` doplňuje `xattr -cr` o ad-hoc podpis a ověření; CS dokumentace (`installation.cs.md`, `troubleshooting.cs.md`) rozlišuje hlášky „poškozena“ vs „Apple nemůže zkontrolovat“.
-- Desktop packaging: odstraněno `asarUnpack` (kolize s npm workspace junctiony `@hr-transcribe/*` → `packages/*`; electron-builder `getRelativePath` crash na Win/Mac). Renderer CSS zůstává inline; z ASAR se vynechávají `.d.ts` / source mapy.
+- Desktop packaging: odstraněno `asarUnpack` (kolize s npm workspace junctiony `@prepisovac/*` → `packages/*`; electron-builder `getRelativePath` crash na Win/Mac). Renderer CSS zůstává inline; z ASAR se vynechávají `.d.ts` / source mapy.
 - Desktop release workflow: oprava cesty k `mac-unsigned-install.sh` (`../../scripts` z `apps/desktop`) a upload skriptu do artefaktů.
 - macOS bez Apple Developer: dokumentace instalace (lokální build / `scripts/mac-unsigned-install.sh` v release); volitelný podpis v CI jen pro firmu s Apple účtem.
 - Desktop build: CSS rendereru se při `copy-renderer` vkládá do HTML (spolehlivé v zabalené aplikaci); CI po balení kontroluje `app.asar` (`verify:package`).
@@ -37,9 +45,9 @@
 - Přepis: tlačítko **Zastavit přepis** (`job:cancel`, ukončení whisper procesu); dialog při ukončení aplikace během jobu.
 - Přepis: progress bar, odhad času, skrytí konzole whisper.cpp na Windows (`windowsHide` + pipe stderr).
 - Menu Soubor: O aplikaci (verze, tvůrce z `package.json`).
-- Packaged app uses whisper.cpp; dev default remains mock unless `HR_TRANSCRIBE_USE_WHISPER=1`.
+- Packaged app uses whisper.cpp; dev default remains mock unless `PREPISOVAC_USE_WHISPER=1`.
 - Dev setup script: `scripts/setup.mjs`.
-- MVP monorepo: `@hr-transcribe/core`, `artifacts`, `stt`, Electron desktop app.
+- MVP monorepo: `@prepisovac/core`, `artifacts`, `stt`, Electron desktop app.
 - JSON profiles (Apple Silicon, NVIDIA, AMD, Intel, CPU tiers), registry scaffold.
 - Offline artifact import with SHA256 verification; whisper.cpp adapter.
 - Docs: developer setup, acceleration matrix; build notes for runtime packs.
