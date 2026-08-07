@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.1 — 2026-08-07
+
+- CI/release: skripty `dist`, `dist:host`, `dist:win` a `dist:mac` volají electron-builder s `--publish never`. Na tagu `v*` si electron-builder jinak sám usoudil, že má publikovat („artifacts will be published, reason=tag is defined“), a spadl na `GitHub Personal Access Token is not set` — přestože instalátory už byly hotové. Release vytváří samostatný job přes `softprops/action-gh-release`, electron-builder do publikace zasahovat nemá.
+
 ## 2.0.0 — 2026-08-07
 
 - **Přejmenování z „HR Přepisovač“ na „Přepisovač“.** Aplikace už není vázaná na HR — slouží k přepisu libovolných nahrávek do textu s možností shrnutí. Přejmenováno napříč repem: npm scope `@hr-transcribe/*` → `@prepisovac/*`, appId `com.unicorn.hr-transcribe` → `com.radekboukal.prepisovac`, preload bridge `window.hrTranscribe` → `window.prepisovac`, proměnná prostředí `HR_TRANSCRIBE_USE_WHISPER` → `PREPISOVAC_USE_WHISPER`, log `hr-transcribe.log` → `prepisovac.log`, GitHub projekt `radekboukal/prepisovac`.
