@@ -5,6 +5,8 @@ import { fillPrompt } from "./prompts.js";
 import { runTranscribeJob, type SttBackendLike } from "./transcribeJob.js";
 import path from "node:path";
 import { profilesDir, repoRoot } from "./testPaths.js";
+import { cpuPackIdForOs } from "./profiles/resolvePackId.js";
+import type { OsId } from "./types.js";
 
 describe("prompts", () => {
   it("fillPrompt replaces placeholders", () => {
@@ -312,19 +314,20 @@ describe("runTranscribeJob", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-packfb-"));
     const audioPath = path.join(tmp, "sample.wav");
     fs.writeFileSync(audioPath, "x");
+    const cpuPackId = cpuPackIdForOs(process.platform as OsId);
 
     const result = await runTranscribeJob({
       audioPath,
       language: "cs",
       profileOverrideId: "nvidia-8gb-vram",
-      isPackInstalled: (packId) => packId === "whisper-win-x64-cpu",
+      isPackInstalled: (packId) => packId === cpuPackId,
       userDataDir: path.join(tmp, "userdata"),
       profilesDir: profilesDir(),
       promptsDir: path.join(repoRoot(), "prompts"),
       backend,
     });
 
-    expect(capturedPackId).toBe("whisper-win-x64-cpu");
+    expect(capturedPackId).toBe(cpuPackId);
     expect(result.packFallbackUsed).toBe(true);
   });
 
