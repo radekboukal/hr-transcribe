@@ -18,6 +18,17 @@ describe("prompts", () => {
   });
 });
 
+function hostOs(): OsId {
+  return process.platform as OsId;
+}
+
+/** Profile whose preferred pack differs from the host CPU pack — otherwise no fallback happens. */
+function acceleratedProfileForHost(): string | undefined {
+  if (hostOs() === "win32") return "nvidia-8gb-vram";
+  if (hostOs() === "darwin") return "apple-silicon-16gb";
+  return undefined;
+}
+
 describe("runTranscribeJob", () => {
   it("uses tinydiarize model and -tdrz when speaker diarization enabled", async () => {
     let capturedOpts: { modelId: string; extraArgs?: string[]; tinydiarize?: boolean } | null =
@@ -300,36 +311,39 @@ describe("runTranscribeJob", () => {
     expect(result.audioPrepared).toBe(false);
   });
 
-  it("reports a runtime pack fallback when the preferred pack is not installed", async () => {
-    let capturedPackId = "";
-    const backend: SttBackendLike = {
-      id: "mock",
-      ensureReady: async () => {},
-      transcribe: async (_audio, opts) => {
-        capturedPackId = opts.packId;
-        return { transcript: "ahoj", language: opts.language, profileId: opts.profileId };
-      },
-    };
+  it.skipIf(!acceleratedProfileForHost())(
+    "reports a runtime pack fallback when the preferred pack is not installed",
+    async () => {
+      let capturedPackId = "";
+      const backend: SttBackendLike = {
+        id: "mock",
+        ensureReady: async () => {},
+        transcribe: async (_audio, opts) => {
+          capturedPackId = opts.packId;
+          return { transcript: "ahoj", language: opts.language, profileId: opts.profileId };
+        },
+      };
 
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-packfb-"));
-    const audioPath = path.join(tmp, "sample.wav");
-    fs.writeFileSync(audioPath, "x");
-    const cpuPackId = cpuPackIdForOs(process.platform as OsId);
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-packfb-"));
+      const audioPath = path.join(tmp, "sample.wav");
+      fs.writeFileSync(audioPath, "x");
+      const cpuPackId = cpuPackIdForOs(hostOs());
 
-    const result = await runTranscribeJob({
-      audioPath,
-      language: "cs",
-      profileOverrideId: "nvidia-8gb-vram",
-      isPackInstalled: (packId) => packId === cpuPackId,
-      userDataDir: path.join(tmp, "userdata"),
-      profilesDir: profilesDir(),
-      promptsDir: path.join(repoRoot(), "prompts"),
-      backend,
-    });
+      const result = await runTranscribeJob({
+        audioPath,
+        language: "cs",
+        profileOverrideId: acceleratedProfileForHost()!,
+        isPackInstalled: (packId) => packId === cpuPackId,
+        userDataDir: path.join(tmp, "userdata"),
+        profilesDir: profilesDir(),
+        promptsDir: path.join(repoRoot(), "prompts"),
+        backend,
+      });
 
-    expect(capturedPackId).toBe(cpuPackId);
-    expect(result.packFallbackUsed).toBe(true);
-  });
+      expect(capturedPackId).toBe(cpuPackId);
+      expect(result.packFallbackUsed).toBe(true);
+    }
+  );
 
   it("finalizes transcript beside anchor when transcoding from cache wav", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hr-job-anchor-"));
